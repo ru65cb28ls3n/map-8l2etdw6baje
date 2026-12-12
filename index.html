@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>財務省関連拠点マップ</title>
+<meta name="description" content="財務省の本省、財務局、税関、国税局・税務署、所管独立行政法人など921拠点の所在地と、法令で定められた管轄区域を示すインタラクティブ地図。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap">
+<style>
+:root{color-scheme:light;
+  --bg:#fff;--ink:#141414;--muted:#666;--line:#d9d9d6;--rule:#141414;--sea:#eef3f6;--land:#fbfaf6;--prefline:#fff;--focus:#141414;--link:#141414;--dotline:#fff;
+  --c-hq:#6b4ea2;--c-lfb:#1d5fae;--c-cus:#00866f;--c-tax:#d0102c;--c-iai:#e08600;
+  --muniline:#c3cdd4;--prefline2:#56636c;--q1:#d3e6f1;--q2:#a6cce3;--q3:#6fa8d2;--q4:#3a7bb6;--q5:#144c86;
+  --f-body:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --f-head:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+  --bg:#141414;--ink:#eeeeec;--muted:#a3a3a0;--line:#3a3a38;--rule:#eeeeec;--sea:#0f1a21;--land:#24292c;--prefline:#0f1a21;--focus:#eeeeec;--link:#eeeeec;--dotline:#0f1a21;
+  --c-hq:#a98cf0;--c-lfb:#5b9cec;--c-cus:#2fc39e;--c-tax:#ff4d61;--c-iai:#ffab2e;
+  --muniline:#41525d;--prefline2:#8b9ba5;--q1:#1d3a50;--q2:#25587c;--q3:#3479ad;--q4:#5d9fd6;--q5:#a9d0f2}}
+:root[data-theme=dark]{color-scheme:dark;
+  --bg:#141414;--ink:#eeeeec;--muted:#a3a3a0;--line:#3a3a38;--rule:#eeeeec;--sea:#0f1a21;--land:#24292c;--prefline:#0f1a21;--focus:#eeeeec;--link:#eeeeec;--dotline:#0f1a21;
+  --c-hq:#a98cf0;--c-lfb:#5b9cec;--c-cus:#2fc39e;--c-tax:#ff4d61;--c-iai:#ffab2e;
+  --muniline:#41525d;--prefline2:#8b9ba5;--q1:#1d3a50;--q2:#25587c;--q3:#3479ad;--q4:#5d9fd6;--q5:#a9d0f2}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--f-body);overflow-x:clip}
+a{color:var(--link);text-underline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.col{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
+button{font:inherit;color:inherit}
+button:focus-visible,tr:focus-visible,input:focus-visible,th:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* top: a title, a date and the search, nothing else */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 32px;padding-top:22px;padding-bottom:12px}
+h1{font:900 clamp(26px,3.4vw,38px)/1.15 var(--f-head);margin:0}
+.meta{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.search{display:flex;gap:8px;align-items:center;flex:0 1 420px}
+.search .lab{font-size:13px;color:var(--muted);white-space:nowrap}
+.sbox{position:relative;flex:1}
+#q{width:100%;font:400 16px var(--f-body);padding:6px 2px;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink)}
+#q::placeholder{color:var(--muted)}
+#qres{position:absolute;z-index:40;left:0;right:0;top:calc(100% + 2px);margin:0;padding:0;list-style:none;background:var(--bg);border:1px solid var(--ink);max-height:380px;overflow:auto}
+#qres li{padding:7px 10px;cursor:pointer;display:flex;gap:8px;align-items:baseline;font-size:14px;line-height:1.35;border-bottom:1px solid var(--line)}
+#qres li[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+#qres li[aria-selected="true"] .s,#qres li[aria-selected="true"] .t{color:var(--bg)}
+#qres li.more{cursor:default;color:var(--muted);font-size:13px}
+#qres .t{font-size:11px;color:var(--muted);white-space:nowrap;flex:none}
+#qres .s{font-size:12px;color:var(--muted)}
+#qres .dot{flex:none;align-self:center}
+
+/* the map and, beside it, plain text about what you picked */
+.band{display:grid;grid-template-columns:minmax(0,1fr) 340px;border-top:2px solid var(--rule);border-bottom:1px solid var(--rule);position:relative}
+.mapwrap{position:relative;background:var(--sea)}
+svg{display:block}
+#map{width:100%;height:clamp(540px,82vh,900px);cursor:grab;touch-action:none}
+.muni{fill:var(--land);stroke:var(--muniline);stroke-linejoin:round}
+.muni.has{cursor:pointer}
+.muni.hov{stroke:var(--ink)}
+.muni.sel{stroke:var(--focus)}
+.prefb{fill:none;stroke:var(--prefline2);stroke-linejoin:round;pointer-events:none}
+.fac{stroke:var(--dotline);cursor:pointer}
+.fac.sel{stroke:var(--focus)}
+.covfull,.covpart{stroke:none;pointer-events:none}
+.covline{fill:none;stroke:var(--ink);stroke-linejoin:round;pointer-events:none}
+.zoombtns{position:absolute;right:14px;bottom:14px;display:flex;gap:0}
+.zoombtns button{width:38px;height:38px;border:1px solid var(--ink);margin-left:-1px;background:var(--bg);font:400 18px/1 var(--f-body);cursor:pointer}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:5px 8px;max-width:280px;line-height:1.45;z-index:15}
+/* the key is written on the sea, with no box: the system names are the filter */
+.key{position:absolute;left:max(14px,2vw);top:14px;width:300px;font-size:13px;line-height:1.5;text-shadow:0 0 3px var(--sea),0 0 3px var(--sea),0 0 6px var(--sea)}
+.key .count{margin:0 0 6px;color:var(--muted)}
+.key .count b{color:var(--ink)}
+.tools{padding-top:4px;padding-bottom:12px}
+.filters{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.filters .lab{font-size:13px;font-weight:700;white-space:nowrap;margin-right:4px}
+.filters .lab small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;line-height:1.3}
+.sysg{display:inline-flex;align-items:stretch}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);background:var(--bg);border-radius:4px 0 0 4px;padding:6px 12px 6px 9px;font:700 14px var(--f-body);cursor:pointer;min-height:40px}
+.sysg .chip:last-child{border-radius:4px}
+.chip .box{width:17px;height:17px;border-radius:3px;background:var(--c);display:inline-grid;place-items:center;color:#fff;font:900 12px/1 var(--f-body);flex:none}
+.chip .box::after{content:"✓"}
+.chip .cnt{font-size:12px;font-weight:400;color:var(--muted)}
+.chip[aria-pressed=false]{color:var(--muted);font-weight:500;border-color:var(--line)}
+.chip[aria-pressed=false] .box{background:transparent;box-shadow:inset 0 0 0 1.5px var(--muted)}
+.chip[aria-pressed=false] .box::after{content:""}
+.lvsel{appearance:none;-webkit-appearance:none;border:1px solid var(--ink);border-left:0;border-radius:0 4px 4px 0;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E") no-repeat right 9px center;color:var(--ink);font:500 14px var(--f-body);padding:0 26px 0 10px;min-height:40px;cursor:pointer}
+@media (max-width:600px){.lvsel{font-size:16px}}
+.sysg.off .lvsel{border-color:var(--line);color:var(--muted)}
+.sysg.off .chip{border-color:var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--muted);align-items:center;font-size:12px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend .h{color:var(--ink);width:100%;margin-top:6px;font-size:12.5px}
+.legend .dot{opacity:.6}
+.dot{border-radius:50%;display:inline-block;flex:none;border:1px solid var(--dotline)}
+.sw{display:inline-block;width:14px;height:10px}
+.legend .hs{width:14px;height:10px;display:inline-block;border:1px solid var(--ink)}
+.panel{border-left:1px solid var(--rule);padding:16px 18px 20px;font-size:13.5px;line-height:1.65;overflow:auto;background:var(--bg)}
+@media (min-width:900px){.panel{height:0;min-height:100%}}
+@media (max-width:899px){
+  .band{grid-template-columns:minmax(0,1fr)}
+  #map{height:auto;aspect-ratio:665/645}
+  .key{position:static;width:auto;padding:12px max(16px,3vw);text-shadow:none;background:var(--bg);border-top:1px solid var(--line)}
+  .zoombtns{top:10px;right:10px;bottom:auto}
+  .panel{border-left:0;border-top:1px solid var(--rule);padding:14px max(16px,3vw) 18px}
+}
+.panel h2{font:900 21px/1.35 var(--f-head);margin:0 30px 4px 0}
+.panel h3{font-size:12.5px;margin:16px 0 2px;font-weight:700}
+.panel .sub{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.panel .x{position:absolute;right:6px;top:8px;width:36px;height:36px;border:0;background:none;font:400 22px/1 var(--f-body);cursor:pointer}
+.panel{position:relative}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0 0}
+dt{color:var(--muted);white-space:nowrap;font-size:12.5px}
+dd{margin:0;word-break:break-word}
+.panel a{word-break:break-all}
+.item{border:0;border-top:1px solid var(--line);padding:7px 0;display:grid;gap:0;cursor:pointer;text-align:left;background:none;width:100%;min-height:44px}
+.item:hover b{text-decoration:underline}
+.item b{font-weight:700;font-size:14px;display:flex;gap:7px;align-items:center}
+.item span{font-size:12px;color:var(--muted)}
+.item .pt{font-size:12px;color:var(--muted);margin-left:4px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.back{border:0;background:none;padding:6px 0;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:36px}
+.here{margin:0 30px 12px 0}
+.here .sub{margin:0 0 2px}
+.hb{display:flex;gap:7px;align-items:center;width:100%;text-align:left;border:0;background:none;font-size:13.5px;padding:4px 0;min-height:34px;cursor:pointer;color:var(--muted)}
+.hb[aria-pressed="true"]{color:var(--ink);font-weight:700}
+.hb:hover span{text-decoration:underline}
+.cov{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.cov h3{margin:0 0 4px}
+.cov .law{font-size:12.5px;color:var(--muted);line-height:1.7;max-height:10em;overflow:auto;margin:8px 0}
+.cov .names{margin:4px 0;line-height:1.6}
+.cov .names i{font-style:normal;color:var(--muted)}
+.covbtn{border:0;background:none;padding:4px 0;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}
+.covbtn[aria-pressed="true"]{font-weight:700;text-decoration:none}
+.hint{margin:0 0 12px;font-size:13.5px}
+.hint p{margin:0 0 6px}
+
+/* below the map: ruled sections */
+main.col{padding-top:10px;padding-bottom:48px;display:grid;gap:clamp(28px,4vw,44px)}
+.sec{border-top:1px solid var(--rule);padding-top:12px}
+.sec h2{font:900 clamp(20px,2.3vw,24px)/1.35 var(--f-head);margin:0 0 12px;display:flex;gap:6px 18px;align-items:baseline;flex-wrap:wrap}
+.ltabs{display:inline-flex;gap:16px}
+.stchip{border:0;background:none;padding:4px 0;font:500 14px var(--f-body);color:var(--muted);cursor:pointer;min-height:34px}
+.stchip[aria-pressed="true"]{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink)}
+.stchip[hidden]{display:none!important}
+#f-pref{color:var(--ink);text-decoration:underline}
+.facctl{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:0 0 10px}
+.facctl[hidden]{display:none}
+#facsys{display:flex;flex-wrap:wrap;gap:0 14px}
+#facsys .dot{margin-right:5px;border:0}
+#facsys .cnt{font-weight:400;font-size:12px;color:var(--muted)}
+.facctl input{font:400 16px var(--f-body);padding:4px 2px;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);min-width:220px}
+.facctl .cnt{font-size:13px;color:var(--muted)}
+.tbl{overflow-x:auto}
+.tblscroll{max-height:560px;overflow:auto;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:700;font-size:12.5px;border-bottom:1px solid var(--rule)}
+.tblscroll thead th{position:sticky;top:0;background:var(--bg);z-index:1}
+td.n,th.n{text-align:right}
+td.n{font-variant-numeric:tabular-nums}
+tr.row{cursor:pointer}tr.row:hover td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+td.tot{width:30%;min-width:150px}
+.tw{display:flex;align-items:center;gap:8px}
+.tb{display:flex;height:9px;gap:1px;min-width:2px}
+.tb i{min-width:1px}
+td.tot b{font-weight:700;font-variant-numeric:tabular-nums;font-size:13.5px}
+#ledger td.addr{white-space:normal;min-width:220px;color:var(--muted);font-size:13px}
+#ledger th.sort{cursor:pointer}
+#ledger th.sort[aria-sort="ascending"]::after{content:" ▲";font-size:9px}
+#ledger th.sort[aria-sort="descending"]::after{content:" ▼";font-size:9px}
+.srcline{margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.tblnote{margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.7}
+.tblnote b{color:var(--ink)}
+.two{columns:2 22em;column-gap:40px}
+.about p{margin:0 0 10px;max-width:46em}
+.scope ul{margin:0;padding:0 0 0 1.1em;font-size:14.5px}
+.scope li{margin:0 0 8px;break-inside:avoid}
+.sysli .big{font-weight:700;margin-right:.35em}
+.sysli .big::after{content:"件"}
+.sysli>div{display:inline}
+footer.sec{font-size:13px;color:var(--muted);display:grid;gap:8px}
+footer p{margin:0}
+footer ul{margin:0;padding-left:1.2em}
+footer li{margin:0 0 4px;break-inside:avoid}
+.stamp{color:var(--ink)}
+@media (max-width:600px){table{font-size:12.5px}th,td{padding:6px}}
+/* site: a plain white page; colour only in the data, the map drawn straight on the page, hairline rules, no cards or shadows */
+:root,:root[data-theme=light]{--bg:#fff;--card:#fff;--ink:#1a1a1a;--muted:#6b6b6b;--line:#e3e1dc;--rule:#1a1a1a;
+  --sea:#fff;--land:#f4f2ee;--muniline:#ffffff;--prefline2:#9b958a;--dotline:#fff;--focus:#1a1a1a;
+  --q1:#e6e1d8;--q2:#d2cabd;--q3:#b7ad9d;--q4:#958a78;--q5:#6c6252}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141414;--card:#141414;--ink:#ececec;--muted:#a0a0a0;--line:#333;--rule:#ececec;
+  --sea:#141414;--land:#222;--muniline:#141414;--prefline2:#77726a;--dotline:#141414;--focus:#ececec;
+  --q1:#36332e;--q2:#4b463f;--q3:#675f55;--q4:#8b8173;--q5:#b9ad9b}}
+:root[data-theme=dark]{--bg:#141414;--card:#141414;--ink:#ececec;--muted:#a0a0a0;--line:#333;--rule:#ececec;
+  --sea:#141414;--land:#222;--muniline:#141414;--prefline2:#77726a;--dotline:#141414;--focus:#ececec;
+  --q1:#36332e;--q2:#4b463f;--q3:#675f55;--q4:#8b8173;--q5:#b9ad9b}
+:root{--f-body:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;--f-head:var(--f-body)}
+body{font-feature-settings:"palt" 1}
+.col{max-width:1180px}
+/* header: headline, one-line summary, date */
+.top{display:block;padding-top:clamp(28px,5vw,56px);padding-bottom:0}
+h1{font:700 clamp(28px,4vw,44px)/1.2 var(--f-head);letter-spacing:.01em;margin:0}
+.dek{margin:10px 0 0;font-size:clamp(16px,1.6vw,18px);line-height:1.7;color:var(--ink);max-width:40em}
+.meta{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+/* the figure: controls, map with its side text, source line */
+.fig{margin-top:clamp(22px,3vw,34px)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding-top:0;padding-bottom:12px;border-top:1px solid var(--rule);padding-top:12px}
+.filters{gap:8px}
+.filters .lab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.search{flex:0 1 300px}
+.search .lab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#q{border:1px solid var(--line);border-radius:4px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23888' stroke-width='1.8'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E") no-repeat 10px center;padding:7px 10px 7px 34px;font-size:15px}
+#q:focus{border-color:var(--ink);outline:none}
+#qres{border:1px solid var(--line);border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+/* system toggles: the colour of the system fills the whole control while it is on */
+.sysg{border-radius:4px;box-shadow:inset 0 0 0 1px var(--line);transition:background-color .15s,box-shadow .15s}
+.chip{border:0;border-radius:4px 0 0 4px;background:transparent;padding:5px 10px 5px 9px;gap:7px;min-height:36px;font:700 14px var(--f-body)}
+.sysg .chip:last-child{border-radius:4px;padding-right:12px}
+.chip .box{width:15px;height:15px;border-radius:2px;font-size:11px}
+.chip[aria-pressed=false]{background:transparent;box-shadow:none}
+.lvsel{border:0;border-left:1px solid var(--line);border-radius:0 4px 4px 0;background-color:transparent;min-height:36px;font-size:13.5px}
+.sysg .chip,.sysg .lvsel{transition:background-color .15s,color .15s}
+.sysg:not(.off){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,var(--bg))}
+.sysg:not(.off) .chip,.sysg:not(.off) .lvsel{background-color:color-mix(in srgb,var(--c) 12%,var(--bg));color:var(--ink)}
+.sysg:not(.off) .lvsel{border-left-color:color-mix(in srgb,var(--c) 35%,var(--bg))}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sysg:not(.off) .chip,:root:not([data-theme=light]) .sysg:not(.off) .lvsel{background-color:color-mix(in srgb,var(--c) 22%,var(--bg))}}
+:root[data-theme=dark] .sysg:not(.off) .chip,:root[data-theme=dark] .sysg:not(.off) .lvsel{background-color:color-mix(in srgb,var(--c) 22%,var(--bg))}
+.sysg:not(.off) .chip .cnt{color:var(--ink);opacity:.65}
+.sysg.off .chip,.sysg.off .lvsel{background-color:transparent;color:var(--muted)}
+/* map straight on the page */
+.band{border:0;border-top:1px solid var(--line);gap:0;padding:0 max(16px,3vw);max-width:1180px;margin:0 auto}
+.mapwrap{border-radius:0;box-shadow:none;background:var(--sea);overflow:hidden}
+.panel{border:0;border-left:1px solid var(--line);border-radius:0;box-shadow:none;background:var(--bg);padding:14px 0 18px 22px}
+.key{left:0;top:12px;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}
+.key .count{font-size:13px}
+.legend .h{font-weight:700;font-size:12px}
+.sw{width:16px;height:10px}
+.panel h2{font:700 19px/1.4 var(--f-head)}
+/* zoom: a small stack at the map's top right */
+.zoombtns{top:12px;right:12px;bottom:auto;flex-direction:column;gap:0;background:var(--bg);border:1px solid var(--line);border-radius:4px;box-shadow:none;overflow:hidden;z-index:3}
+.zoombtns button{width:34px;height:34px;border:0;border-radius:0;margin:0;box-shadow:none;background:transparent;color:var(--ink);font:400 20px/1 var(--f-body);display:grid;place-items:center;cursor:pointer}
+.zoombtns button+button{border-top:1px solid var(--line)}
+.zoombtns button:hover{background:color-mix(in srgb,var(--ink) 6%,var(--bg))}
+.zoombtns #zreset{font-size:17px}
+.figsrc{margin:0;padding:8px 0 0;border-top:1px solid var(--line);font-size:12px;line-height:1.6;color:var(--muted)}
+.figsrc a{color:var(--muted)}
+.tip{border-radius:3px}
+@media (max-width:899px){
+  .band{padding:0;border-top:1px solid var(--line)}
+  .key{position:static;padding:10px max(16px,3vw);background:var(--bg);border-top:1px solid var(--line)}
+  .panel{border-left:0;border-top:1px solid var(--line);padding:14px max(16px,3vw) 18px}
+  .zoombtns{top:8px;right:8px}
+  .figsrc{padding:8px max(16px,3vw) 0}
+  .search{flex:1 1 100%}
+}
+/* below the figure */
+main.col{padding-top:clamp(36px,5vw,56px)}
+.sec{border-top:1px solid var(--rule);padding-top:12px}
+.sec h2{font:700 clamp(19px,2vw,22px)/1.35 var(--f-head)}
+.tblscroll{border:0;border-radius:0;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tblscroll thead th{background:var(--bg)}
+.facctl input{border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+.filters{gap:6px}
+.lvsel{padding:0 22px 0 8px;background-position:right 7px center;font-size:13px}
+.chip{padding:5px 9px 5px 8px;gap:6px}
+.sysg .chip:last-child{padding-right:11px}
+
+/* one measure for the whole figure, so its rules line up with the text */
+.fig{max-width:1180px;margin:clamp(20px,3vw,30px) auto 0;padding:0 max(16px,3vw)}
+.fig .band{padding:0;max-width:none;margin:0}
+.tools{padding:12px 0}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin-top:14px}
+.hrow .meta{margin:0}
+.search{flex:0 1 340px}
+:root,:root[data-theme=light]{--land:#f2f2f0;--q1:#e0dfdc;--q2:#c9c8c4;--q3:#aaa9a4;--q4:#86857f;--q5:#5e5d58;--prefline2:#9a9a96}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--land:#242424;--q1:#353535;--q2:#4a4a4a;--q3:#666;--q4:#8a8a8a;--q5:#b8b8b8;--prefline2:#707070}}
+:root[data-theme=dark]{--land:#242424;--q1:#353535;--q2:#4a4a4a;--q3:#666;--q4:#8a8a8a;--q5:#b8b8b8;--prefline2:#707070}
+@media (max-width:899px){
+  .fig{padding:0}
+  .tools,.figsrc{padding-left:max(16px,3vw);padding-right:max(16px,3vw)}
+  .tools{border-top:1px solid var(--rule)}
+  .search{flex:1 1 100%}
+}
+:root,:root[data-theme=light]{--muniline:#b9c0c8;--prefline2:#6d7680;--q1:#dbe7f2;--q2:#bcd3e8;--q3:#93b7da;--q4:#6895c5;--q5:#3f6fa6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--muniline:#4a4f55;--prefline2:#8a9096;--q1:#22303e;--q2:#2b4560;--q3:#375f86;--q4:#4c7fb0;--q5:#76a3d4}}
+:root[data-theme=dark]{--muniline:#4a4f55;--prefline2:#8a9096;--q1:#22303e;--q2:#2b4560;--q3:#375f86;--q4:#4c7fb0;--q5:#76a3d4}
+/* use the whole width of the window: no centred column; the map fills the window's height */
+.col,.fig{max-width:none}
+.col{padding-left:max(16px,2.5vw);padding-right:max(16px,2.5vw)}
+.fig{padding:0 max(16px,2.5vw)}
+@media (min-width:900px){
+  .band{grid-template-columns:minmax(0,1fr) clamp(320px,24vw,440px)}
+  #map{height:clamp(540px,calc(100vh - 110px),1400px)}
+}
+@media (max-width:899px){.fig{padding:0}}
+</style>
+</head>
+<body>
+<header class="col top">
+  <h1>財務省関連拠点マップ</h1>
+  <div class="hrow"><p class="meta">2026年12月12日更新</p><div class="search" role="search"><label class="lab" for="q">検索</label><div class="sbox"><input id="q" type="search" placeholder="市区町村名・拠点名・よみ・住所" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="qres" aria-expanded="false"><ul id="qres" role="listbox" aria-label="検索結果" hidden></ul></div></div></div>
+</header>
+
+<div class="fig">
+<div class="tools"><div class="filters" id="filters" role="group" aria-label="表示する系統（チェックで表示／非表示、右の欄で本局・出張所クラスを選択）"><span class="lab">表示する系統</span></div></div>
+
+<div class="band" id="mapbox">
+  <div class="mapwrap">
+    <svg id="map" viewBox="0 0 665 645" preserveAspectRatio="xMidYMid meet" role="img" aria-label="財務省関連施設の所在地を示す日本地図"></svg>
+    <div class="zoombtns"><button id="zin" aria-label="拡大" title="拡大">+</button><button id="zout" aria-label="縮小" title="縮小">&minus;</button><button id="zreset" aria-label="全体表示に戻す" title="全体表示に戻す">&#8634;</button></div>
+    <div class="tip" id="tip" hidden></div>
+    <div class="key"><p class="count" id="facts"></p><div class="legend" id="legend"></div></div>
+  </div>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+</div>
+
+<main class="col">
+<section class="sec ledger" id="ledgersec">
+  <h2><span id="ltitle">施設一覧</span> <span class="ltabs" id="ltabs"><button type="button" class="stchip" data-t="fac" aria-pressed="true">施設一覧</button><button type="button" class="stchip" data-t="muni" aria-pressed="false">市区町村</button><button type="button" class="stchip" data-t="pref" aria-pressed="false">都道府県</button></span> <button type="button" class="stchip" id="f-pref" hidden title="都道府県の絞り込みを解除"></button></h2>
+  <div class="facctl" id="facctl" hidden><span id="facsys" role="group" aria-label="系統"></span><input id="facq" type="search" placeholder="表の中を絞り込み（名前・種別・住所）" aria-label="施設一覧を絞り込み"><span class="cnt" id="faccnt"></span></div>
+  <div class="tbl tblscroll"><table id="ledger"><thead></thead><tbody></tbody></table></div>
+  <p class="srcline">行をクリックすると地図がそこに寄ります。出典は地図と同じ。表の元データは<a href="data/mof_facilities_dataset.xlsx" download>財務省関連施設データセット（Excel）</a>。</p>
+  <p class="tblnote"><b>件数は組織の数</b>で、建物の数ではありません。たとえば東京都千代田区霞が関3-1-1には財務省本省、財務総合政策研究所、国税不服審判所本部が同居しており、3件と数えます。<b>市区町村は所在地の住所で決めています</b>（政令市は区ごと）。<b>財務局</b>には沖縄総合事務局財務部とその出張所を含みます。</p>
+</section>
+
+<section class="sec about" id="about">
+  <h2>この地図について</h2>
+  <div class="two"><p>財務省の本省と施設等機関、財務局・財務事務所・出張所、税関の本関・支署・出張所・監視署、国税局・税務署・業務センター、国税不服審判所、税務大学校、所管独立行政法人の所在地です。市区町村の色の濃さはそこにある施設の数（政令市は区ごと）、点の色は系統、点の大きさは組織の階層を表します。地図の上の検索欄に市区町村名・拠点名・住所の一部を入れると、候補から地図に移れます。施設をクリックすると、その拠点が受け持つ管轄区域（税務署なら担当の市区町村）を地図に塗って示します。市区町村の一部だけを受け持つ場合は斜線です。市区町村をクリックすると、そこを管轄する拠点の一覧が出ます。元のデータセットは<a id="dslink" href="data/mof_facilities_dataset.xlsx" download>財務省関連施設データセット（Excel）</a>にあります。</p>
+  <p>出典：財務省、税関、日本銀行、国土交通省（国土数値情報）、国税庁、造幣局、国立印刷局、酒類総合研究所ほか。詳しくはページ末尾に。</p></div>
+</section>
+
+<section class="sec scope" id="scope">
+  <h2>収録範囲とデータの注意</h2>
+  <ul class="two">
+    <li class="sysli" style="--c:var(--c-hq)"><span class="big">15</span><div><b>本省（含財総研等）</b>：本省と施設等機関。財務省本省、財務総合政策研究所（本体・研修部・研修支所11）、会計センター。研修支所は各財務局の庁舎内にあり、その財務局と同じ点に置いています。</div></li>
+    <li class="sysli" style="--c:var(--c-tax)"><span class="big">624</span><div><b>国税庁</b>：国税庁（本庁）、国税局11と沖縄国税事務所、税務署524、業務センター54、国税不服審判所（本部・支部12・支所7）、税務大学校（本校・地方研修所12）。</div></li>
+    <li class="sysli" style="--c:var(--c-lfb)"><span class="big">66</span><div><b>財務局</b>：財務局9＋福岡財務支局＋沖縄総合事務局財務部、財務事務所40、出張所15。</div></li>
+    <li class="sysli" style="--c:var(--c-cus)"><span class="big">204</span><div><b>税関</b>：本関9、支署69、出張所106、監視署9、税関研修所10（本所と支所9）、関税中央分析所。税関研修所と関税中央分析所は財務省の施設等機関ですが、税関の系統に入れています。</div></li>
+    <li class="sysli" style="--c:var(--c-iai)"><span class="big">12</span><div><b>所管独立行政法人</b>：造幣局3、国立印刷局8、酒類総合研究所。</div></li>
+    <li><b>税務署の出典</b>：国税庁のサイトは2026年12月9日から一時停止しています。税務署の顔ぶれは日本銀行「歳入金等取扱庁一覧」（2026年10月1日現在、524署）、位置と住所は国土数値情報「国・都道府県の機関」（2022年度）から取りました。国土数値情報にない7署（高知、須崎、中村、土庄、平戸、人吉、厳原）は、国税庁の各署ページの住所（検索結果で確認）から位置を求めました。<b>国土数値情報は2022年度の情報なので、その後に移転した署は古い場所に置かれている可能性があります。</b>国土数値情報のこのデータの利用条件は「非商用」です。</li>
+    <li><b>業務センター</b>：税務署の内部事務（申告書の入力など）をまとめて処理する国税局の拠点です。日本銀行の一覧で各税務署の書類送付先として書かれた54拠点を載せ、どの税務署を担当するかを注記にしました。3拠点は住所の記載がなく、郵便番号と名称から庁舎を推定しています。集中電話催告センターは所在地の一覧が得られず、載せていません。</li>
+    <li><b>対象外</b>：財務省が所管する特殊法人など（日本たばこ産業、日本政策金融公庫、国際協力銀行、日本政策投資銀行など）と、審議会など所在地を持たない組織。</li>
+  </ul>
+</section>
+
+<footer class="sec" id="foot">
+  <p id="mapnotes"></p>
+  <p><b style="color:var(--ink)">データの出典</b></p>
+  <ul class="two">
+    <li>財務省「情報公開窓口一覧」（令和8年1月29日現在）— 本省、財務局・財務事務所・出張所 <a href="https://www.mof.go.jp/" target="_blank" rel="noopener">www.mof.go.jp</a></li>
+    <li>沖縄総合事務局財務部 <a href="https://www.ogb.go.jp/zaimu" target="_blank" rel="noopener">www.ogb.go.jp/zaimu</a>。宮古・八重山財務出張所は、入居庁舎（Wikipedia「沖縄総合事務局」）の住所で補完</li>
+    <li>税関「各税関の官署所在地」 <a href="https://www.customs.go.jp/kyotsu/map/" target="_blank" rel="noopener">www.customs.go.jp/kyotsu/map/</a>、税関研修所 <a href="https://www.customs.go.jp/cti/004.html" target="_blank" rel="noopener">www.customs.go.jp/cti/</a></li>
+    <li>国税庁（本庁）：国税庁「情報公開・個人情報保護窓口」（霞が関3丁目1番1号。公式サイト停止中のため検索結果で確認） <a href="https://www.nta.go.jp/about/disclosure/madoguchi/cho.htm" target="_blank" rel="noopener">www.nta.go.jp</a></li>
+    <li>国税不服審判所「所在地と管轄」（公式サイト停止中のため、検索結果と <a href="https://ja.wikipedia.org/wiki/%E5%9B%BD%E7%A8%8E%E4%B8%8D%E6%9C%8D%E5%AF%A9%E5%88%A4%E6%89%80" target="_blank" rel="noopener">Wikipedia「国税不服審判所」</a> で確認）、税務大学校（同じく検索結果で確認）</li>
+    <li>税務署・業務センター：日本銀行「歳入金等取扱庁一覧」（2026年10月1日現在） <a href="https://www.boj.or.jp/note_tfjgs/kokko/saitori.htm" target="_blank" rel="noopener">www.boj.or.jp</a>。税務署・国税局・財務総合政策研究所研修支所の位置と住所：「国土数値情報（国・都道府県の機関データ）」（国土交通省、2022年度）を加工して作成 <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P28-2022.html" target="_blank" rel="noopener">nlftp.mlit.go.jp</a>（利用条件：非商用）。国土数値情報にない7署：国税庁 各税務署の所在地ページ（検索結果で確認）</li>
+    <li>会計センター：総務省 関東管区行政評価局「国の行政機関等の窓口案内」。財務総合政策研究所 <a href="https://www.mof.go.jp/pri/" target="_blank" rel="noopener">www.mof.go.jp/pri/</a></li>
+    <li>造幣局 <a href="https://www.mint.go.jp/" target="_blank" rel="noopener">www.mint.go.jp</a>、国立印刷局「施設案内・アクセス」 <a href="https://www.npb.go.jp/guide/organization/honkyoku.html" target="_blank" rel="noopener">www.npb.go.jp</a>、酒類総合研究所 <a href="https://www.nrib.go.jp/" target="_blank" rel="noopener">www.nrib.go.jp</a></li>
+    <li>位置：国土地理院 アドレス検索API（msearch.gsi.go.jp）</li>
+    <li>管轄区域：e-Gov法令検索の<a href="https://laws.e-gov.go.jp/law/413M60000040001" target="_blank" rel="noopener">財務省組織規則</a>（令和8年10月1日施行版。別表第二＝財務局等の出張所、別表第三・第六＝税関支署、別表第九・第十＝税務署）、<a href="https://laws.e-gov.go.jp/law/412CO0000000250" target="_blank" rel="noopener">財務省組織令</a>（令和8年4月1日施行版。第80・82・84・86・96・98条と別表＝財務局・財務支局・税関・国税局・財務事務所）、<a href="https://laws.e-gov.go.jp/law/345M50000040017" target="_blank" rel="noopener">国税不服審判所組織規則</a>（令和8年7月10日施行版。支部）、<a href="https://laws.e-gov.go.jp/law/413M60000002004" target="_blank" rel="noopener">沖縄総合事務局組織規則</a>（令和8年11月1日施行版。財務出張所）。財務省（本省）と国税庁（本庁）は全国。業務センターは担当税務署の管轄区域の合計。審判所の支所の担当地域は法令に規定がなく、Wikipedia「国税不服審判所」の記載による参考情報。税関の出張所・監視署は法令に管轄区域の定めがないため表示しません。</li>
+    <li>市区町村の境界：「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。2021年1月1日時点のデータを、<a href="https://github.com/smartnews-smri/japan-topography" target="_blank" rel="noopener">スマートニュース メディア研究所 japan-topography</a>（簡略化1％版）から取得し、さらに簡略化</li>
+    <li>検索の読みがな（都道府県・市区町村・町字）：<a href="https://github.com/geolonia/japanese-addresses" target="_blank" rel="noopener">Geolonia 住所データ japanese-addresses</a>（CC BY 4.0、2026年12月12日取得）。拠点名の読みは、これと一般語の読みを組み合わせて機械的に付け、読みの分かれる地名は手で確認</li>
+    <li>データセット：<a href="data/mof_facilities_dataset.xlsx" download>財務省関連施設データセット（Excel）</a>。CSV：<a href="data/mof_facilities.csv" download>施設一覧</a>、<a href="data/mof_municipalities.csv" download>市区町村別</a>、<a href="data/mof_prefectures.csv" download>都道府県別</a>、<a href="data/mof_jurisdiction.csv" download>管轄区域</a></li>
+  </ul>
+  <p class="stamp"><b>Last updated（最終更新日）：2026年12月12日</b> · データ最終更新日：2026年12月11日［管轄区域：財務省組織規則 令和8年10月1日施行版・財務省組織令 令和8年4月1日施行版・国税不服審判所組織規則 令和8年7月10日施行版・沖縄総合事務局組織規則 令和8年11月1日施行版（いずれも2026年12月11日にe-Gov法令APIで取得）／財務省 情報公開窓口一覧：令和8年（2026年）1月29日現在／税関 官署所在地：2026年12月11日取得（ページに更新日の記載なし）／国立印刷局：2026年12月11日取得／日本銀行 歳入金等取扱庁一覧：2026年10月1日現在（2026年10月13日更新）／国土数値情報 国・都道府県の機関：2022年度（令和4年度）版／国税不服審判所・税務大学校：公式サイト停止中、検索結果の記載は令和8年8月現在のリーフレットなど／市区町村の境界：2021年1月1日時点／検索の読みがな：Geolonia japanese-addresses 2026年12月12日取得］</p>
+</footer>
+</main>
+
+<script src="js/d3.min.js"></script>
+<script src="js/topojson-client.min.js"></script>
+<script>
+(async function(){
+const [topo, raw, READ] = await Promise.all([fetch("muni_topo.json").then(r=>r.json()), fetch("mof_facilities.json").then(r=>r.json()),
+  fetch("readings.json").then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+const SYS = [
+  {k:"本省・施設等機関", c:"--c-hq",  short:"本省（含財総研等）"},
+  {k:"国税",             c:"--c-tax", short:"国税庁"},
+  {k:"財務局",           c:"--c-lfb", short:"財務局"},
+  {k:"税関",             c:"--c-cus", short:"税関"},
+  {k:"所管独立行政法人", c:"--c-iai", short:"所管独法"}];
+const SYSC = Object.fromEntries(SYS.map(s=>[s.k,s.c]));
+const SYSS = Object.fromEntries(SYS.map(s=>[s.k,s.short]));
+const RAD = {1:12,2:7,3:2.8};   // strong contrast between the three classes
+const MUNI_DOT = 1;
+const LVL = {1:"本省・本庁",2:"本部・地方本局クラス",3:"出張所クラス（税務署・出張所・財務事務所など）"};
+// 3 size classes for the map: the data's levels 3 (財務事務所・税関支署・税務署・審判所支部…) and 4 (出張所・監視署・支所・業務センター) share one
+const CLS = lv=>lv>=3?3:lv;
+const PREFS = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+// count classes for the municipality shading
+const BINS = [[1,1,"--q1","1"],[2,2,"--q2","2"],[3,4,"--q3","3–4"],[5,7,"--q4","5–7"],[8,1e9,"--q5","8以上"]];
+const binOf = n=>BINS.find(b=>n>=b[0]&&n<=b[1]);
+const css = n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtN = d3.format(",");
+const W=665,H=645;
+// the same projection that placed the points (jpn-atlas's azimuthal equal-area)
+const proj = d3.geoAzimuthalEqualArea().center([138.5,36-18/60]).rotate([-138.5,-36+18/60]).scale(1700).translate([2500,-1930]);
+const gpath = d3.geoPath(proj);
+// d3 wants clockwise rings: flip any polygon that would cover the globe, and drop slivers that still do
+const fixPoly = poly=>{ if(d3.geoArea({type:"Polygon",coordinates:poly})<=2*Math.PI) return poly; const r=poly.map(x=>x.slice().reverse()); return d3.geoArea({type:"Polygon",coordinates:r})<=2*Math.PI?r:null; };
+const fixWinding = f=>{ const g=f.geometry; const polys=(g.type==="Polygon"?[g.coordinates]:g.coordinates).map(fixPoly).filter(Boolean); return {...f,geometry:{type:"MultiPolygon",coordinates:polys}}; };
+const munis = topojson.feature(topo, topo.objects.m).features.map(fixWinding);
+munis.forEach(f=>{ f.d=gpath(f); f.c=gpath.centroid(f); f.bb=gpath.bounds(f); });
+const MUNI = new Map(munis.map(f=>[f.id,f]));
+const PREFCD = id=>id==="HAMAMATSU"?"22":id.slice(0,2);
+const BYPREF = d3.group(munis,f=>PREFCD(f.id));
+const prefMesh = gpath(topojson.mesh(topo, topo.objects.m, (a,b)=>a!==b && a.properties.p!==b.properties.p));
+const coast = gpath(topojson.mesh(topo, topo.objects.m, (a,b)=>a===b));
+
+// one building, one point: group by the address up to its block and lot numbers (building names and spellings vary between sources)
+const addrKey=x=>{ let a=x.a.normalize("NFKC"); a=a.split(/[\s(（]|第|合同|庁舎|ビル/)[0];
+  a=a.replace(/丁目|番地の|番地|番|の(?=\d)/g,"-").replace(/号/g,"").replace(/[‐－ー−]/g,"-").replace(/(\d)[^\d]*$/,"$1").replace(/-+/g,"-");
+  return x.muniCd+"|"+a.replace(/^.*?(市|区|町|村|郡)/,""); };
+const PREC={"番地・街区":0,"国土数値情報の位置（2022年度）":1};
+const data = raw.map((d,i)=>({...d,i,approx:!["番地・街区","国土数値情報の位置（2022年度）"].includes(d.pm),key:addrKey(d)}));
+{ // members of a building share its most precise position; different buildings that land on the very same spot move apart by about 110 m
+  const seen=[];
+  for(const v of d3.group(data,d=>d.key).values()){
+    const b=v.slice().sort((a,c)=>(PREC[a.pm]??2)-(PREC[c.pm]??2))[0]; let x=b.x, y=b.y, n=0;
+    while(seen.some(p=>Math.hypot(p[0]-x,p[1]-y)<.008)&&n<12){ n++; x=b.x+.03*Math.cos(n*2.4); y=b.y+.03*Math.sin(n*2.4); }
+    v.forEach(d=>{ d.x=x; d.y=y; }); seen.push([x,y]);
+  }
+}
+const groups = d3.group(data,d=>d.key);
+const BYID = new Map(data.map(d=>[d.id,d]));
+const state = {view:"muni", tab:"fac", on:new Set(SYS.map(s=>s.k)), pref:"", sel:null, muni:null, cov:null};
+// 管轄区域: P## = 都道府県全域。f = 全域、p = 一部の地域
+const expand = toks=>toks.flatMap(t=>t[0]==="P"?(BYPREF.get(t.slice(1))||[]).map(f=>f.id):[t]);
+data.forEach(d=>{ if(d.cv){ d.covF=new Set(expand(d.cv.f)); d.covP=new Set(d.cv.p); d.cv.p.forEach(x=>d.covF.delete(x)); } });
+const OWNERS = new Map();   // 市区町村 → それを管轄する施設
+data.forEach(d=>{ if(!d.cv) return; for(const [set,part] of [[d.covF,false],[d.covP,true]]) set.forEach(id=>{ if(!OWNERS.has(id)) OWNERS.set(id,[]); OWNERS.get(id).push({d,part}); }); });
+const LAWURL = [["財務省組織規則","https://laws.e-gov.go.jp/law/413M60000040001"],["財務省組織令","https://laws.e-gov.go.jp/law/412CO0000000250"],["国税不服審判所組織規則","https://laws.e-gov.go.jp/law/345M50000040017"],["沖縄総合事務局組織規則","https://laws.e-gov.go.jp/law/413M60000002004"]];
+const NOCOV = {"税関出張所":"税関の出張所の管轄区域は法令で定められておらず、税関長が定めます。地図には表示しません。","監視署":"監視署の管轄区域は法令で定められておらず、税関長が定めます。地図には表示しません。"};
+
+// controls
+const fbox=document.getElementById("filters");
+// each system: a show/hide toggle, and a choice of which class of offices to show
+state.lvl=Object.fromEntries(SYS.map(s=>[s.k,"all"]));
+const lvlOk=d=>{ const m=state.lvl[d.sys]; return m==="all"||(m==="hq"?d.lv<=2:d.lv>=3); };
+const shown=d=>state.on.has(d.sys)&&lvlOk(d);
+const reveal=d=>{ state.on.add(d.sys); if(!lvlOk(d)) state.lvl[d.sys]="all"; };
+SYS.forEach(s=>{
+  const all=data.filter(d=>d.sys===s.k), nH=all.filter(d=>d.lv<=2).length, nB=all.length-nH;
+  const g=document.createElement("span"); g.className="sysg"; g.style.setProperty("--c",`var(${s.c})`); g.dataset.k=s.k;
+  g.innerHTML=`<button type="button" class="chip" aria-pressed="true" data-k="${esc(s.k)}"><i class="box" aria-hidden="true"></i>${esc(s.short)} <span class="cnt"></span></button>`
+    +(s.k==="本省・施設等機関"?"":`<select class="lvsel" id="lv-${SYS.indexOf(s)}" aria-label="${esc(s.short)}の表示範囲"><option value="all">すべて</option><option value="hq">本部・本局</option><option value="br"${nB?"":" disabled"}>出張所クラス</option></select>`);
+  g.querySelector("button").onclick=()=>{ if(state.on.has(s.k)) state.on.delete(s.k); else state.on.add(s.k); if(!state.on.size) SYS.forEach(x=>state.on.add(x.k)); state.sel=null; state.pick=null; render(); };
+  if(g.querySelector("select")) g.querySelector("select").onchange=e=>{ state.lvl[s.k]=e.target.value; state.on.add(s.k); state.sel=null; state.pick=null; render(); };
+  fbox.appendChild(g); });
+document.querySelectorAll("#ltabs button").forEach(b=>b.onclick=()=>{ state.tab=b.dataset.t; renderLedger(); });
+
+function renderLegend(){
+  const el=document.getElementById("legend");
+  const cd=state.cov&&BYID.get(state.cov);
+  const sys=SYS.map(s=>`<span><i class="dot" style="width:11px;height:11px;background:var(${s.c})"></i>${esc(s.short)}</span>`).join("");
+  const sizes=[1,2,3].map(l=>{ const r=Math.max(3,RAD[l]*.8); return `<span><i class="dot" style="width:${r*2}px;height:${r*2}px;background:var(--muted)"></i>${esc(["","本省・本庁","本局","出張所クラス"][l])}</span>`; }).join("");
+  el.innerHTML=(cd?`<span class="h">管轄区域：${esc(cd.n)}</span><span><i class="hs" style="background:color-mix(in srgb,var(${SYSC[cd.sys]}) 45%,transparent)"></i>全域</span><span><i class="hs" style="background:repeating-linear-gradient(45deg,var(${SYSC[cd.sys]}) 0 2px,transparent 2px 5px)"></i>一部の地域</span>`
+      :`<span class="h">市区町村ごとの拠点数</span>`+BINS.map(b=>`<span><i class="sw" style="background:var(${b[2]})"></i>${b[3]}</span>`).join(""))
+    +`<span class="h">点の大きさ</span>`+sizes
+;
+}
+const svg=d3.select("#map"), g=svg.append("g");
+const muniG=g.append("g");
+const muniPaths=muniG.selectAll("path").data(munis).join("path").attr("class","muni").attr("d",d=>d.d);
+const covG=g.append("g");
+const covFull=covG.append("path").attr("class","covfull"), covPart=covG.append("path").attr("class","covpart").attr("fill","url(#hatch)"), covLine=covG.append("path").attr("class","covline");
+const hatch=svg.append("defs").append("pattern").attr("id","hatch").attr("patternUnits","userSpaceOnUse").attr("width",3).attr("height",3).attr("patternTransform","rotate(45)");
+const hatchBg=hatch.append("rect").attr("width",3).attr("height",3).attr("opacity",.14), hatchLn=hatch.append("rect").attr("width",1.2).attr("height",3).attr("opacity",.75);
+const prefB=g.append("path").attr("class","prefb").attr("d",prefMesh);
+const coastB=g.append("path").attr("class","prefb").attr("d",coast);
+// map units per screen pixel (the map is fitted inside the svg, so the tighter of width and height decides)
+const upp=()=>{ const r=svg.node().getBoundingClientRect(); return 1/Math.min(r.width/W,r.height/H); };
+const dotsG=g.append("g");
+covG.raise();   // the coverage sits above the points (it ignores the pointer), so small areas like 千代田区 are not hidden under them
+let K=1, vis=[], delaunay=null, counts=new Map();
+const zoom=d3.zoom().scaleExtent([.5,400]).translateExtent([[-W,-H],[2*W,2*H]]).on("zoom",e=>{ g.attr("transform",e.transform); K=e.transform.k; restyle(); });
+svg.call(zoom).on("dblclick.zoom",null);
+// the part of the band not under the card, in map units (on wide screens the card floats over the right side)
+function room(){
+  const r=svg.node().getBoundingClientRect(), s=Math.min(r.width/W,r.height/H)||1;
+  const xL=(W-r.width/s)/2, xR=(W+r.width/s)/2, yT=(H-r.height/s)/2, yB=(H+r.height/s)/2;
+  const pn=document.getElementById("panel"), over=innerWidth>=900&&getComputedStyle(pn).position==="absolute";
+  const cut=over?(r.right-pn.getBoundingClientRect().left+12)/s:0;
+  return {x0:xL,x1:xR-cut,y0:yT,y1:yB,cx:(xL+xR-cut)/2,cy:H/2,w:xR-cut-xL,h:yB-yT};
+}
+// the whole-country view keeps clear of the zoom buttons at the top right: give up either a strip on the right or one at the top, whichever keeps Japan larger
+function homeT(){
+  const v=room(), r=svg.node().getBoundingClientRect(), s=Math.min(r.width/W,r.height/H)||1, b=document.querySelector(".zoombtns").getBoundingClientRect();
+  const bw=(r.right-b.left+6)/s, bh=(b.bottom-r.top+6)/s;
+  const kR=Math.min(1,.97*(v.w-bw)/W,.97*v.h/H), kT=Math.min(1,.97*v.w/W,.97*(v.h-bh)/H);
+  const [k,cx,cy]=kR>=kT?[kR,v.cx-bw/2,v.cy]:[kT,v.cx,v.cy+bh/2];
+  return d3.zoomIdentity.translate(cx-W/2*k,cy-H/2*k).scale(k);
+}
+function layout(){ const v=room(); zoom.extent([[v.x0,v.y0],[v.x1,v.y1]]); }
+document.getElementById("zin").onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,2);
+document.getElementById("zout").onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,.5);
+document.getElementById("zreset").onclick=()=>svg.transition().duration(400).call(zoom.transform,homeT());
+function zoomToBox([[x0,y0],[x1,y1]],maxK=30){
+  const v=room(), k=Math.min(maxK,.85/Math.max((x1-x0+6)/v.w,(y1-y0+6)/v.h));
+  svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(v.cx-(x0+x1)/2*k,v.cy-(y0+y1)/2*k).scale(k));
+}
+
+// points shrink as you zoom in, then keep their size on screen past 8x, so nearby buildings come apart
+const dotF=k=>k<=8?Math.pow(k,-0.8):Math.pow(8,0.2)/k;
+function restyle(){
+  const f=dotF(K);
+  const muniView=state.view==="muni";
+  const m=muniView?MUNI_DOT:1;
+  dotsG.selectAll("circle").attr("r",d=>RAD[CLS(d.lv)]*m*f*(d.key===state.sel?1.45:1))
+    .attr("stroke-width",d=>.7*m*f*(d.key===state.sel?2.4:1));
+  muniPaths.attr("stroke-width",d=>(d.id===state.muni?1.6:.5)/K);
+  prefB.attr("stroke-width",.8/K); coastB.attr("stroke-width",.3/K);
+  const hw=5/K; hatch.attr("width",hw).attr("height",hw); hatchBg.attr("width",hw).attr("height",hw); hatchLn.attr("width",hw*.4).attr("height",hw);
+  covLine.attr("stroke-width",1.3/K);
+}
+function drawCov(){
+  const d=state.cov&&BYID.get(state.cov);
+  if(!d||!d.cv){ covFull.attr("d",null); covPart.attr("d",null); covLine.attr("d",null); return; }
+  const col=css(SYSC[d.sys]);
+  covFull.attr("d",[...d.covF].map(id=>MUNI.get(id)?.d||"").join("")).attr("fill",col).attr("fill-opacity",.38);
+  covPart.attr("d",[...d.covP].map(id=>MUNI.get(id)?.d||"").join("")); hatchBg.attr("fill",col); hatchLn.attr("fill",col);
+  const inC=x=>d.covF.has(x.id)||d.covP.has(x.id);
+  covLine.attr("d",gpath(topojson.mesh(topo,topo.objects.m,(a,b)=>a===b?inC(a):inC(a)!==inC(b))));
+}
+// 管轄区域に合わせて拡大。遠い離島（小笠原など）は枠に入れない
+function flyToCov(d){
+  const ids=[...d.covF,...d.covP].filter(id=>MUNI.has(id)); if(!ids.length) return;
+  const fs=ids.map(id=>MUNI.get(id)), keep=[];
+  for(const [pc,arr] of d3.group(fs,f=>PREFCD(f.id))){
+    const own=arr.find(f=>f.id===d.disp), anchor=own?[d.x,d.y]:arr.slice().sort((a,b)=>d3.geoArea(b)-d3.geoArea(a))[0].c;
+    keep.push(...arr.filter(f=>Math.hypot(f.c[0]-anchor[0],f.c[1]-anchor[1])<130));
+  }
+  const x0=Math.min(d.x,d3.min(keep,f=>f.bb[0][0])), y0=Math.min(d.y,d3.min(keep,f=>f.bb[0][1])), x1=Math.max(d.x,d3.max(keep,f=>f.bb[1][0])), y1=Math.max(d.y,d3.max(keep,f=>f.bb[1][1]));
+  zoomToBox([[x0,y0],[x1,y1]],60);
+}
+const row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:"";
+function facBlock(d,first){
+  return `${first?`<h2>${esc(d.n)}</h2>`:`<h3 style="color:var(--ink);font-size:14px">${esc(d.n)}</h3>`}
+  <p class="sub" style="margin:2px 0 8px"><span class="badge"><i class="dot" style="width:10px;height:10px;background:var(${SYSC[d.sys]})"></i>${esc(SYSS[d.sys])} · ${esc(d.k)}</span></p>
+  <dl>${row("所在地",esc(d.a))}${row("市区町村",esc(d.pref+" "+d.muniName)+` <span style="color:var(--muted)">（${esc(d.muniCd)}）</span>`)}${row("上部組織",esc(d.par))}${row("大きさの区分",esc(LVL[CLS(d.lv)]))}${row("位置",esc(d.pm)+"（"+esc(d.gm)+"）")}${row("座標",`${d.lat.toFixed(5)}, ${d.lon.toFixed(5)}`)}${row("注記",esc([d.note,d.pointCheck!=="一致"?d.pointCheck:""].filter(Boolean).join("。")))}${row("出典",esc(d.src).replace(/(https?:\/\/[^\s）)、]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>'))}</dl>${covBlock(d)}`;
+}
+function covNames(d){
+  const name=id=>MUNI.get(id)?.properties.n||id;
+  const prefs=d.cv.f.filter(t=>t[0]==="P").map(t=>PREFS[+t.slice(1)-1]);
+  const munisF=d.cv.f.filter(t=>t[0]!=="P");
+  const L=24, part=d.cv.p;
+  let h="";
+  if(prefs.length) h+=`<div class="names"><b>全域</b>：${prefs.length===47?"全国（47都道府県）":esc(prefs.join("、"))}</div>`;
+  if(munisF.length) h+=`<div class="names"><b>${prefs.length?"ほかに全域":"全域"}</b>（${munisF.length}）：${esc(munisF.slice(0,L).map(name).join("、"))}${munisF.length>L?`<i> ほか${munisF.length-L}</i>`:""}</div>`;
+  if(part.length) h+=`<div class="names"><b>一部の地域</b>（${part.length}）：${esc(part.map(name).join("、"))}</div>`;
+  return h;
+}
+function covBlock(d){
+  if(!d.cv){
+    const msg=NOCOV[d.k]||(["本省","施設等機関","税務大学校","独立行政法人","研修支所","税関研修所","関税中央分析所"].includes(d.k)||d.n.includes("本部")?"全国を対象とする機関、または特定の管轄区域を持たない施設です。":"管轄区域のデータはありません。");
+    return `<div class="cov"><h3>管轄区域</h3><p class="sub" style="margin:0">${esc(msg)}</p></div>`;
+  }
+  const on=state.cov===d.id, law=LAWURL.find(([k])=>d.cv.s.startsWith(k));
+  const nF=d.covF.size, nP=d.covP.size;
+  return `<div class="cov"><h3>管轄区域</h3><p class="sub" style="margin:0">${nF?`全域 ${nF}市区町村`:""}${nF&&nP?"・":""}${nP?`一部 ${nP}市区町村（斜線）`:""}</p>
+  <button class="covbtn" type="button" data-cov="${esc(d.id)}" aria-pressed="${on}">${on?"地図に表示中":"地図に表示"}</button>
+  ${covNames(d)}
+  <div class="law">${esc(d.cv.t)}</div>
+  <p class="sub" style="margin:0">出典：${law?`<a href="${law[1]}" target="_blank" rel="noopener">${esc(d.cv.s)}</a>`:esc(d.cv.s)}${d.cv.t.includes("…")?"。町丁目の列挙など長い部分は「…」で省略、全文は出典の別表に。":""}${d.cv.nt?" "+esc(d.cv.nt):""}${nP?" 「一部」は市区町村の中の一部だけが管轄。地図は市区町村単位のため斜線で示し、範囲は条文を参照。":""}</p></div>`;
+}
+const itemBtn=(d,extra="")=>`<button class="item" data-k="${esc(d.key)}" data-id="${esc(d.id)}"><b><i class="dot" style="width:10px;height:10px;background:var(${SYSC[d.sys]})"></i>${esc(d.n)}${extra}</b><span>${esc(d.k)} · ${esc(d.a.split(" ")[0])}</span></button>`;
+function bindItems(panel){ panel.querySelectorAll(".item").forEach(b=>b.onclick=()=>select(b.dataset.k,true,b.dataset.id)); }
+function muniLabel(id){ const f=MUNI.get(id); return f?`${f.properties.p} ${f.properties.n}`:""; }
+function ownersHtml(id){
+  const o=(OWNERS.get(id)||[]).filter(x=>shown(x.d)).sort((a,b)=>(a.d.covF.size+a.d.covP.size)-(b.d.covF.size+b.d.covP.size)||SYS.findIndex(s=>s.k===a.d.sys)-SYS.findIndex(s=>s.k===b.d.sys));   // most local first, the nationwide ministry last
+  if(!o.length) return "";
+  return `<h3 style="margin-top:16px">この市区町村を管轄する拠点</h3><p class="sub" style="margin:0 0 6px">法令の別表などによる管轄区域。クリックでその拠点の管轄区域を地図に表示。</p>`+o.map(x=>itemBtn(x.d,x.part?`<span class="pt">（一部の地域）</span>`:"")).join("");
+}
+function renderPanel(){
+  const panel=document.getElementById("panel");
+  const pd=state.sel&&groups.get(state.sel)?(groups.get(state.sel).find(d=>d.id===state.focus)||groups.get(state.sel).slice().sort((a,b)=>a.lv-b.lv)[0]):null;
+  panel.style.borderTopColor=pd?`var(${SYSC[pd.sys]})`:"";
+  if(state.pick){
+    const ps=state.pick.map(id=>BYID.get(id));
+    panel.innerHTML=`<button class="x" id="px" type="button" aria-label="閉じる">&times;</button><h2>重なっている拠点 ${ps.length}件</h2><p class="sub">クリックした場所で点が重なっています。選ぶと詳しい情報と管轄区域を表示します。</p>`+ps.map(d=>itemBtn(d)).join("");
+    panel.querySelectorAll(".item").forEach(b=>b.onclick=()=>select(b.dataset.k,false,b.dataset.id));
+    document.getElementById("px").onclick=()=>{ state.pick=null; render(); };
+    return;
+  }
+  if(state.sel&&groups.get(state.sel)){
+    const all=groups.get(state.sel).slice().sort((a,b)=>(b.id===state.focus)-(a.id===state.focus)||a.lv-b.lv);
+    const vis2=all.filter(shown); const list=vis2.length?vis2:all;
+    const cur=list[0];
+    const here=list.length>1?`<div class="here"><p class="sub">この建物の拠点 ${list.length}件（選ぶと切り替わります）</p>`+list.map(d=>`<button type="button" class="hb" data-id="${esc(d.id)}" aria-pressed="${d.id===cur.id}"><i class="dot" style="width:9px;height:9px;background:var(${SYSC[d.sys]})"></i><span>${esc(d.n)}</span></button>`).join("")+`</div>`:"";
+    panel.innerHTML=`<button class="x" id="px" type="button" aria-label="閉じる">&times;</button>`+here+facBlock(cur,true)
+      +`<p style="margin:14px 0 0"><button class="back" id="back">${state.muni?"市区町村の一覧に戻る":"一覧に戻る"}</button></p>`;
+    document.getElementById("back").onclick=()=>{ state.sel=null; state.cov=null; render(); };
+    document.getElementById("px").onclick=()=>{ state.sel=null; state.muni=null; state.cov=null; state.focus=null; render(); };
+    panel.querySelectorAll(".hb").forEach(b=>b.onclick=()=>{ if(b.dataset.id!==cur.id) select(state.sel,false,b.dataset.id); });
+    panel.querySelectorAll(".covbtn").forEach(b=>b.onclick=()=>{ const on=state.cov===b.dataset.cov; state.cov=on?null:b.dataset.cov; render(); if(!on) flyToCov(BYID.get(state.cov)); });
+    return;
+  }
+  if(state.muni){
+    const v=vis.filter(d=>d.disp===state.muni).sort((a,b)=>a.lv-b.lv||SYS.findIndex(s=>s.k===a.sys)-SYS.findIndex(s=>s.k===b.sys));
+    const c=d3.rollup(v,x=>x.length,d=>d.sys);
+    panel.innerHTML=`<button class="x" id="px" type="button" aria-label="閉じる">&times;</button><h2>${esc(muniLabel(state.muni))}</h2><p class="sub">財務省関連の施設 ${v.length}件${v.length?"："+SYS.filter(s=>c.get(s.k)).map(s=>`${esc(s.short)} ${c.get(s.k)}`).join("、"):""}</p>`
+      +(v.length?v.map(d=>itemBtn(d)).join(""):`<p>表示中の系統の施設はありません。</p>`)+ownersHtml(state.muni)+`<p style="margin:14px 0 0"><button class="back" id="back">全体の一覧に戻る</button></p>`;
+    bindItems(panel); document.getElementById("back").onclick=()=>{ state.muni=null; render(); };
+    document.getElementById("px").onclick=()=>{ state.muni=null; state.cov=null; render(); };
+    return;
+  }
+  if(state.view==="muni"){
+    const top=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,8);
+    panel.innerHTML=`<div class="hint"><p>地図の点を押すと、その拠点の所在地と、法令で決まった受け持ちの区域（管轄区域）がここに出ます。市区町村を押すと、そこにある拠点と、そこを受け持つ拠点が出ます。</p></div><h2>拠点の多い市区町村</h2>`
+      +top.map(([id,n])=>`<button class="item" data-m="${esc(id)}"><b>${esc(MUNI.get(id)?.properties.n||id)} <span style="font:500 12px var(--f-data);color:var(--muted)">${n}件</span></b><span>${esc(MUNI.get(id)?.properties.p||"")}</span></button>`).join("");
+    panel.querySelectorAll(".item").forEach(b=>b.onclick=()=>selectMuni(b.dataset.m,true));
+    return;
+  }
+  const top=vis.filter(d=>d.lv<=2).sort((a,b)=>a.lv-b.lv||SYS.findIndex(s=>s.k===a.sys)-SYS.findIndex(s=>s.k===b.sys)||PREFS.indexOf(a.pref)-PREFS.indexOf(b.pref));
+  const lst=top.length?top:vis.slice().sort((a,b)=>a.lv-b.lv).slice(0,40);
+  panel.innerHTML=`<h2>${top.length?"本省・本部クラスの施設":"表示中の施設"}</h2><p class="sub">${top.length?`表示中の${fmtN(vis.length)}件のうち、本省と本部・本局クラスの${top.length}件。`:`表示中の${fmtN(vis.length)}件から${lst.length}件。`}クリックで詳細、地図上の点もクリックできます。</p>`+lst.map(d=>itemBtn(d)).join("");
+  bindItems(panel);
+}
+function select(key,fly,id){
+  state.sel=key; state.pick=null; const d=groups.get(key)?.[0];
+  if(d&&state.view==="muni") state.muni=d.disp;
+  // 管轄区域を出す施設：指定があればそれ、なければこの地点で表示中の最上位の施設
+  const here=(groups.get(key)||[]).filter(shown).sort((a,b)=>a.lv-b.lv);
+  const c=id?(BYID.get(id)?.cv?BYID.get(id):null):here.find(x=>x.cv);
+  state.cov=c?c.id:null; state.focus=id||null;
+  render();
+  if(c&&(fly||c.lv<=2)) flyToCov(c);
+  else if(fly&&d){ const k=Math.max(K,8), v=room(); svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(v.cx-d.x*k,v.cy-d.y*k).scale(k)); }
+  if(innerWidth<900) document.getElementById("panel").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function selectMuni(id,fly){
+  state.muni=id; state.sel=null; state.cov=null; state.pick=null; render();
+  const f=MUNI.get(id); if(fly&&f) zoomToBox(f.bb,24);
+  if(innerWidth<900) document.getElementById("panel").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function renderFacts(){
+  document.getElementById("facts").innerHTML=`表示中 <b>${fmtN(vis.length)}</b>拠点・<b>${new Set(vis.map(d=>d.muniCd)).size}</b>市区町村`;
+}
+// ---- facility list (its own system picker; the map's system chips do not filter it)
+const fac={sys:"", q:"", sort:"sys", dir:1};
+const facsys=document.getElementById("facsys");
+function renderFacSys(){
+  facsys.innerHTML=[{k:"",short:"すべて"},...SYS].map(s=>`<button type="button" class="stchip" data-s="${esc(s.k)}" aria-pressed="${fac.sys===s.k}">${s.c?`<i class="dot" style="width:9px;height:9px;background:var(${s.c})"></i>`:""}${esc(s.short)} <span class="cnt">${s.k?data.filter(d=>d.sys===s.k).length:data.length}</span></button>`).join(" ");
+  facsys.querySelectorAll("button").forEach(b=>b.onclick=()=>{ fac.sys=b.dataset.s; renderFacSys(); renderLedger(); });
+}
+renderFacSys();
+document.getElementById("facq").addEventListener("input",e=>{ fac.q=norm(e.target.value); renderLedger(); });
+const SYSI=Object.fromEntries(SYS.map((s,i)=>[s.k,i]));
+const FACCOLS=[["n","施設名",d=>d.n],["sys","系統",d=>SYSI[d.sys]*10+d.lv],["k","種別",d=>d.k],["pref","都道府県",d=>PREFS.indexOf(d.pref)],["muni","市区町村",d=>d.muniCd],["a","所在地",null]];
+function renderFacList(){
+  const base=data.filter(d=>(!fac.sys||d.sys===fac.sys)&&(!state.pref||d.pref===state.pref)&&(!fac.q||norm(d.n+d.k+d.a+d.pref+d.muniName).includes(fac.q)));
+  const col=FACCOLS.find(c=>c[0]===fac.sort), key=col[2];
+  const rows=base.slice().sort((a,b)=>{ const x=key(a),y=key(b); return (x<y?-1:x>y?1:0)*fac.dir||SYSI[a.sys]-SYSI[b.sys]||a.lv-b.lv||PREFS.indexOf(a.pref)-PREFS.indexOf(b.pref)||a.id.localeCompare(b.id); });
+  document.querySelector("#ledger thead").innerHTML="<tr>"+FACCOLS.map(([k,l,f])=>`<th${f?` class="sort" data-k="${k}" aria-sort="${fac.sort===k?(fac.dir>0?"ascending":"descending"):"none"}" tabindex="0"`:""}>${l}</th>`).join("")+"</tr>";
+  document.getElementById("faccnt").textContent=`${fmtN(rows.length)}件${state.pref?`（${state.pref}のみ）`:""}・行をクリックで地図へ`;
+  return rows.map(d=>`<tr class="row" tabindex="0" data-id="${esc(d.id)}"><td><i class="dot" style="width:9px;height:9px;background:var(${SYSC[d.sys]});margin-right:6px"></i>${esc(d.n)}</td><td>${esc(SYSS[d.sys])}</td><td>${esc(d.k)}</td><td>${esc(d.pref)}</td><td>${esc(d.muniName)}</td><td class="addr">${esc(d.a)}</td></tr>`).join("")||`<tr><td colspan="6">該当する施設はありません</td></tr>`;
+}
+// the total as a number and a bar split by system, so the table reads like a chart
+const barCell=(r,mx)=>`<td class="tot"><div class="tw"><span class="tb" style="width:${(r.n/mx*80).toFixed(1)}%">${r.c.map((x,i)=>x?`<i style="flex:${x};background:var(${SYS[i].c})"></i>`:"").join("")}</span><b>${r.n||"–"}</b></div></td>`;
+function renderLedger(){
+  document.querySelectorAll("#ltabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===state.tab));
+  document.getElementById("ltitle").textContent={muni:"市区町村別",pref:"都道府県別",fac:"施設一覧"}[state.tab];
+  document.getElementById("facctl").hidden=state.tab!=="fac";
+  if(state.tab==="fac"){
+    document.querySelector("#ledger tbody").innerHTML=renderFacList();
+    document.querySelectorAll("#ledger th.sort").forEach(th=>{ const go=()=>{ if(fac.sort===th.dataset.k) fac.dir=-fac.dir; else { fac.sort=th.dataset.k; fac.dir=1; } renderLedger(); }; th.onclick=go; th.onkeydown=e=>{ if(e.key==="Enter") go(); }; });
+    document.querySelectorAll("#ledger tr.row").forEach(tr=>{ const go=()=>{
+        const d=BYID.get(tr.dataset.id); reveal(d);
+        if(state.pref&&state.pref!==d.pref) state.pref="";
+        select(d.key,true,d.id);
+        document.getElementById("mapbox").scrollIntoView({behavior:"smooth",block:"start"}); };
+      tr.onclick=go; tr.onkeydown=e=>{ if(e.key==="Enter") go(); }; });
+    return;
+  }
+  const base=data.filter(d=>shown(d)&&(!state.pref||d.pref===state.pref||state.tab==="pref"));
+  const cols=SYS.map(s=>`<th class="n">${esc(s.short)}</th>`).join("");
+  let rows, html;
+  if(state.tab==="muni"){
+    document.querySelector("#ledger thead").innerHTML=`<tr><th>市区町村</th><th>都道府県</th><th class="tot">合計</th>${cols}</tr>`;
+    rows=d3.rollups(base,v=>v,d=>d.muniCd).map(([cd,v])=>({cd,disp:v[0].disp,name:v[0].muniName,pref:v[0].pref,n:v.length,c:SYS.map(s=>v.filter(d=>d.sys===s.k).length)}))
+      .sort((a,b)=>b.n-a.n||a.cd.localeCompare(b.cd));
+    const mx=d3.max(rows,r=>r.n)||1;
+    html=rows.map(r=>`<tr class="row" tabindex="0" data-m="${esc(r.disp)}"><td>${esc(r.name)}</td><td>${esc(r.pref)}</td>${barCell(r,mx)}${r.c.map(x=>`<td class="n">${x||"–"}</td>`).join("")}</tr>`).join("");
+  } else {
+    document.querySelector("#ledger thead").innerHTML=`<tr><th>都道府県</th><th class="tot">合計</th><th class="n">市区町村</th>${cols}</tr>`;
+    rows=PREFS.map(p=>{ const v=base.filter(d=>d.pref===p); return {p,n:v.length,m:new Set(v.map(d=>d.muniCd)).size,c:SYS.map(s=>v.filter(d=>d.sys===s.k).length)}; })
+      .sort((a,b)=>b.n-a.n||PREFS.indexOf(a.p)-PREFS.indexOf(b.p));
+    const mx=d3.max(rows,r=>r.n)||1;
+    html=rows.map(r=>`<tr class="row" tabindex="0" data-p="${esc(r.p)}"><td>${esc(r.p)}</td>${barCell(r,mx)}<td class="n">${r.m||"–"}</td>${r.c.map(x=>`<td class="n">${x||"–"}</td>`).join("")}</tr>`).join("");
+  }
+  document.querySelector("#ledger tbody").innerHTML=html;
+  document.querySelectorAll("#ledger tr.row").forEach(tr=>{ const go=()=>{
+      if(tr.dataset.m){ if(state.view!=="muni") state.view="muni"; selectMuni(tr.dataset.m,true); }
+      else { state.pref=tr.dataset.p; state.sel=null; state.muni=null; render(); zoomToPref(); }
+      document.getElementById("mapbox").scrollIntoView({behavior:"smooth",block:"start"}); };
+    tr.onclick=go; tr.onkeydown=e=>{ if(e.key==="Enter") go(); }; });
+}
+function zoomToPref(){
+  if(!state.pref){ svg.transition().duration(400).call(zoom.transform,homeT()); return; }
+  const fs=munis.filter(f=>f.properties.p===state.pref); if(!fs.length) return;
+  // ignore far-off islands when framing (e.g. Tokyo's Ogasawara)
+  const main=fs.slice().sort((a,b)=>d3.geoArea(b)-d3.geoArea(a)); const anchor=main[0].c;
+  const near=fs.filter(f=>Math.hypot(f.c[0]-anchor[0],f.c[1]-anchor[1])<60);
+  zoomToBox([[d3.min(near,f=>f.bb[0][0]),d3.min(near,f=>f.bb[0][1])],[d3.max(near,f=>f.bb[1][0]),d3.max(near,f=>f.bb[1][1])]]);
+}
+function render(){
+  vis=data.filter(d=>shown(d)&&(!state.pref||d.pref===state.pref));
+  counts=d3.rollup(vis,v=>v.length,d=>d.disp);
+  const muniView=state.view==="muni";
+  muniPaths.style("fill",d=>{ const n=counts.get(d.id); return muniView&&n&&!state.cov?css(binOf(n)[2]):css("--land"); })
+    .classed("has",d=>muniView&&counts.has(d.id)).classed("sel",d=>d.id===state.muni);
+  muniPaths.filter(d=>d.id===state.muni).raise();
+  const sorted=vis.slice().sort((a,b)=>a.lv-b.lv);
+  dotsG.selectAll("circle").data(sorted,d=>d.id).join("circle")
+    .attr("class",d=>"fac"+(d.key===state.sel?" sel":""))
+    .attr("cx",d=>d.x).attr("cy",d=>d.y)
+    .attr("fill",d=>css(SYSC[d.sys])).attr("fill-opacity",.55)   // semi-transparent, so overlapping points and the shading show through
+    .attr("opacity",d=>state.cov&&d.key!==state.sel?.22:1)   // while a coverage area is shown, other points step back
+    .style("pointer-events","none");
+  dotsG.selectAll("circle").filter(d=>d.key===state.sel).raise();
+  drawCov(); restyle();
+  delaunay=d3.Delaunay.from(vis,d=>d.x,d=>d.y);
+  document.querySelectorAll("#filters .sysg").forEach(g=>{ const k=g.dataset.k, on=state.on.has(k);
+    g.querySelector(".chip").setAttribute("aria-pressed",on); g.classList.toggle("off",!on);
+    if(g.querySelector("select")) g.querySelector("select").value=state.lvl[k];
+    g.querySelector(".cnt").textContent=data.filter(d=>d.sys===k&&lvlOk(d)).length; });
+  renderLegend(); renderFacts(); renderPanel(); renderLedger();
+  const sb=document.getElementById("f-pref"); sb.hidden=!state.pref; if(state.pref) sb.innerHTML=`都道府県：<b>${esc(state.pref)}</b> &times;`;
+}
+const tip=document.getElementById("tip"), box=document.getElementById("mapbox");
+function showTip(e,html){ const r=box.getBoundingClientRect(); tip.innerHTML=html; tip.hidden=false; let x=e.clientX-r.left+12,y=e.clientY-r.top+12; if(x>r.width-290) x-=300; tip.style.left=x+"px"; tip.style.top=y+"px"; }
+function nearest(e,px){
+  if(!vis.length) return null;
+  const t=d3.zoomTransform(svg.node()), [mx,my]=d3.pointer(e,svg.node());
+  const s=upp();
+  const [x,y]=t.invert([mx,my]), d=vis[delaunay.find(x,y)];
+  return Math.hypot(d.x-x,d.y-y)*t.k/s<px?d:null;
+}
+// a point under the pointer wins; otherwise, in the shading view, the municipality under it
+let hov=null;
+const hitDot=e=>nearest(e,14);
+// every point whose drawn circle is under the pointer (small ones get a minimum target), nearest first
+function hitsAt(e){
+  if(!vis.length) return [];
+  const t=d3.zoomTransform(svg.node()), [mx,my]=d3.pointer(e,svg.node());
+  const s=upp();
+  const [x,y]=t.invert([mx,my]), f=dotF(t.k);
+  const out=[];
+  for(const d of vis){
+    const dist=Math.hypot(d.x-x,d.y-y)*t.k/s, r=RAD[CLS(d.lv)]*f*t.k/s;
+    if(dist<=r+1) out.push([dist,d]);
+  }
+  const n=hitDot(e);   // the nearest point always counts, so tiny ones stay easy to hit
+  if(n) for(const d of groups.get(n.key).filter(shown)) if(!out.some(x=>x[1]===d)) out.push([Math.hypot(d.x-x,d.y-y)*t.k/s,d]);
+  return out.sort((a,b)=>a[0]-b[0]||a[1].lv-b[1].lv).map(x=>x[1]);
+}
+const muniAt=e=>{ const d=e.target&&e.target.__data__; return d&&d.type==="Feature"?d:null; };
+svg.on("mousemove",e=>{
+  const hs=hitsAt(e), d=hs[0], f=!d&&(state.view==="muni"||state.cov)?muniAt(e):null;
+  const hid=f?f.id:null; if(hov!==hid){ muniPaths.classed("hov",x=>x.id===hid); hov=hid; }
+  if(d){
+    svg.style("cursor","pointer");
+    const here=hs.length>1?hs:groups.get(d.key).filter(shown).sort((a,b)=>a.lv-b.lv);
+    const spots=new Set(here.map(x=>x.key)).size;
+    showTip(e,(spots>1?`<span style="opacity:.75">${spots}か所の点が重なっています。クリックで拡大</span><br>`:"")+here.slice(0,5).map(x=>`<b>${esc(x.n)}</b>`).join("<br>")+(here.length>5?`<br>ほか${here.length-5}件`:"")+`<br>${esc(d.pref+" "+d.muniName)}`);
+  } else if(f){
+    svg.style("cursor",counts.has(f.id)||OWNERS.has(f.id)?"pointer":"grab");
+    const v=vis.filter(x=>x.disp===f.id).sort((a,b)=>a.lv-b.lv);
+    const cd=state.cov&&BYID.get(state.cov), cl=cd?(cd.covF.has(f.id)?"全域が":cd.covP.has(f.id)?"一部の地域が":"")+"":"";
+    showTip(e,`<b>${esc(f.properties.p)} ${esc(f.properties.n)}</b><br>${cd&&cl?`${esc(cl)}${esc(cd.n)}の管轄<br>`:""}${v.length?`${v.length}件：`+v.slice(0,4).map(x=>esc(x.n)).join("、")+(v.length>4?` ほか${v.length-4}件`:""):"財務省関連の施設なし"}`);
+  } else { tip.hidden=true; svg.style("cursor","grab"); }
+}).on("mouseleave",()=>{ tip.hidden=true; muniPaths.classed("hov",false); hov=null; })
+  .on("click",e=>{
+    const hs=hitsAt(e);
+    if(hs.length===1){ select(hs[0].key,false,hs[0].id); return; }
+    if(hs.length>1){
+      const spots=new Set(hs.map(d=>d.key)).size;
+      if(spots===1){ select(hs[0].key,false); return; }   // one building: its offices are listed in the card
+      // points of different buildings overlap: zoom in on them until they come apart; at the closest zoom take the nearest
+      // zoom, in one step, to where the point under the pointer comes clear of its nearest neighbour
+      const s=upp(), rr=d=>RAD[CLS(d.lv)]*Math.pow(8,0.2)/s;
+      const a=hs[0], others=hs.filter(d=>d.key!==a.key), b=d3.least(others,d=>Math.hypot(d.x-a.x,d.y-a.y));
+      const need=((rr(a)+rr(b)+4)*s)/(Math.hypot(a.x-b.x,a.y-b.y)||1e-6);
+      if(K<399){ const t=d3.zoomTransform(svg.node()), k=Math.min(400,K*10,Math.max(K*1.6,need*1.15));   // at most 10x per click, so the view never jumps from all of Japan to one street
+        svg.transition().duration(500).call(zoom.transform,d3.zoomIdentity.translate(t.applyX(a.x)-a.x*k,t.applyY(a.y)-a.y*k).scale(k)); return; }
+      select(hs[0].key,false,hs[0].id); return;
+    }
+    const f=muniAt(e);
+    if(f&&(counts.has(f.id)||OWNERS.has(f.id))){ if(f.id!==state.muni||state.sel) selectMuni(f.id,false); return; }
+    // the sea or any other empty spot: back to the overview, as the panel's back button does (a drag to pan is not a click)
+    if(state.sel||state.muni||state.cov||state.pick){ state.sel=null; state.muni=null; state.cov=null; state.focus=null; state.pick=null; render(); }
+  });
+document.getElementById("f-pref").onclick=()=>{ state.pref=""; state.sel=null; state.muni=null; render(); zoomToPref(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",render);
+new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+
+// ---- keyword search: prefectures, municipalities, facilities, by name, kana reading or address
+// readings.json: kana readings of prefectures, municipalities and facility names (Geolonia japanese-addresses, CC BY 4.0)
+const norm=t=>String(t||"").normalize("NFKC").toLowerCase().replace(/ヶ/g,"ケ").replace(/\s+/g,"");
+const toHira=t=>norm(t).replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+const RP=READ.p||{}, RM=READ.m||{}, RF=READ.f||{};
+const SIDX=[
+  ...PREFS.map(p=>({type:"pref",label:p,sub:"都道府県",n:[norm(p),norm(p.replace(/[都府県]$/,""))],r:RP[p]||[],a:[]})),
+  ...munis.map(f=>({type:"muni",id:f.id,label:f.properties.n,sub:f.properties.p,n:[norm(f.properties.n),norm(f.properties.n.replace(/^.+?市(?=.+区$)/,""))],r:RM[f.id]||[],a:[norm(f.properties.p+f.properties.n),...(RP[f.properties.p]||[]).map(k=>k+(RM[f.id]||[""])[0])]})),
+  ...data.map(d=>({type:"fac",d,label:d.n,sub:`${d.k} · ${d.pref} ${d.muniName}`,n:[norm(d.n)],r:RF[d.id]||[],a:[norm(d.a),...(RM[d.disp]||RM[d.muniCd]||[])]}))];
+const TORD={pref:0,muni:1,fac:2};
+const NFAC=d3.rollup(data,v=>v.length,d=>d.disp);
+const qin=document.getElementById("q"), qres=document.getElementById("qres");
+let qhits=[], qact=-1;
+// score: 0 exact name, 1 name or reading starts with the query, 2 contains it, 3 address / location matches
+function scoreOf(e,n,h){
+  let sc=9;
+  for(const k of e.n){ if(k===n) return 0; if(k.startsWith(n)) sc=Math.min(sc,1); else if(k.includes(n)) sc=Math.min(sc,2); }
+  // readings match from the start of a word only (facilities carry one reading per word start), so しみず does not hit みずほ
+  // a reading that starts with the query ranks with names that do (旭市 and 旭川市 both for あさひ; more sites first)
+  if(h) e.r.forEach((k,j)=>{ if(k.startsWith(h)) sc=Math.min(sc,e.type==="fac"&&j>0?2:1); });
+  if(sc>3) for(const k of e.a){ if(k.includes(n)||(h&&k.includes(h))){ sc=3; break; } }
+  return sc;
+}
+function searchHits(q){
+  const n=norm(q); if(!n) return [];
+  const h=/^[\u3041-\u309f\u30a1-\u30fcー]+$/.test(n)?toHira(n):"";   // kana query: also match readings
+  const out=[];
+  for(const e of SIDX){ const sc=scoreOf(e,n,h); if(sc<9) out.push([sc,e]); }
+  // within a tier: municipalities with more sites first, facilities by level
+  return out.sort((a,b)=>a[0]-b[0]||TORD[a[1].type]-TORD[b[1].type]||(a[1].type==="muni"?(NFAC.get(b[1].id)||0)-(NFAC.get(a[1].id)||0):0)||(a[1].type==="fac"?a[1].d.lv-b[1].d.lv:0)||a[1].label.length-b[1].label.length).map(x=>x[1]);
+}
+const LIM=30;
+function showHits(){
+  const q=qin.value; qhits=searchHits(q); qact=qhits.length?0:-1;
+  if(!q.trim()){ qres.hidden=true; qin.setAttribute("aria-expanded","false"); return; }
+  const tl={pref:"都道府県",muni:"市区町村",fac:"拠点"};
+  qres.innerHTML=(qhits.length?qhits.slice(0,LIM).map((e,i)=>`<li role="option" id="qo${i}" data-i="${i}" aria-selected="${i===qact}"><span class="t">${tl[e.type]}</span>${e.type==="fac"?`<i class="dot" style="width:9px;height:9px;background:var(${SYSC[e.d.sys]})"></i>`:""}<span><b>${esc(e.label)}</b> <span class="s">${esc(e.sub)}</span></span></li>`).join("")
+    +(qhits.length>LIM?`<li class="more">ほか${qhits.length-LIM}件。キーワードを足すと絞り込めます</li>`:""):`<li class="more">見つかりませんでした</li>`);
+  qres.hidden=false; qin.setAttribute("aria-expanded","true");
+  if(qact>=0) qin.setAttribute("aria-activedescendant","qo0"); else qin.removeAttribute("aria-activedescendant");
+  qres.querySelectorAll("li[data-i]").forEach(li=>{ li.onmousedown=ev=>ev.preventDefault(); li.onclick=()=>pickHit(+li.dataset.i); });
+}
+function moveAct(dl){
+  const n=Math.min(qhits.length,LIM); if(!n) return;
+  qact=(qact+dl+n)%n;
+  qres.querySelectorAll("li[data-i]").forEach(li=>li.setAttribute("aria-selected",+li.dataset.i===qact));
+  const li=document.getElementById("qo"+qact); qin.setAttribute("aria-activedescendant","qo"+qact); li?.scrollIntoView({block:"nearest"});
+}
+function pickHit(i){
+  const e=qhits[i]; if(!e) return;
+  qres.hidden=true; qin.setAttribute("aria-expanded","false"); qin.value=e.label;
+  if(e.type==="pref"){ state.pref=e.label; state.sel=null; state.muni=null; state.cov=null; render(); zoomToPref(); }
+  else if(e.type==="muni"){ if(state.pref&&state.pref!==e.sub) state.pref=""; selectMuni(e.id,true); }
+  else { const d=e.d; reveal(d); if(state.pref&&state.pref!==d.pref) state.pref=""; select(d.key,true,d.id); }
+  document.getElementById("mapbox").scrollIntoView({behavior:"smooth",block:"start"});
+}
+qin.addEventListener("input",showHits);
+qin.addEventListener("focus",()=>{ if(qin.value.trim()) showHits(); });
+qin.addEventListener("blur",()=>{ qres.hidden=true; qin.setAttribute("aria-expanded","false"); });
+qin.addEventListener("keydown",ev=>{
+  if(ev.key==="ArrowDown"){ ev.preventDefault(); if(qres.hidden) showHits(); else moveAct(1); }
+  else if(ev.key==="ArrowUp"){ ev.preventDefault(); moveAct(-1); }
+  else if(ev.key==="Enter"){ ev.preventDefault(); if(qres.hidden) showHits(); if(qact>=0) pickHit(qact); }
+  else if(ev.key==="Escape"){ qres.hidden=true; qin.setAttribute("aria-expanded","false"); }
+});
+
+const pc=d3.rollup(data,v=>v.length,d=>d.pm);
+const shared=[...groups.values()].filter(v=>v.length>1);
+const nM=new Set(data.map(d=>d.muniCd)).size, nOff=data.filter(d=>d.pointCheck!=="一致").length;
+document.getElementById("mapnotes").textContent=`地図の注記：収録${fmtN(data.length)}件、${nM}市区町村、${fmtN(groups.size)}地点。市区町村は出典の住所から決め（政令市は区ごと、コードは全国地方公共団体コード）、点の位置を市区町村の境界に重ねて確かめました。${nOff}件は境界付近で隣の市区町村に入りますが、簡略化した境界によるずれなので住所を優先しています。位置は、税務署・国税局など${pc.get("国土数値情報の位置（2022年度）")||0}件が国土数値情報の座標、そのほかは国土地理院アドレス検索で住所から求め、番地・街区まで一致したのが${pc.get("番地・街区")||0}件、町・字までが${pc.get("町・字")||0}件で、その拠点は町・字の代表点に置いています（札の「位置」欄に表示）。財務総合政策研究所の研修支所は入居先の財務局と同じ点に、国税不服審判所長野支所は同じ住所の長野税務署の点に置いています。浜松市は2024年1月に区を再編したため、データのコードは現行（中央区）ですが、地図は再編前の境界しかないため浜松市全体で塗っています。同じ住所の施設は1地点にまとめ、${shared.length}地点に2件以上が同居しています。点の大きさは組織の階層で、規模や職員数ではありません。管轄区域は${data.filter(d=>d.cv).length}件の施設に付けました。法令の別表にある市・区・郡・町村の名前を2021年の市区町村境界に対応づけ、郡は所属の町村に展開しています。「〜のうち」「〜を除く」で市区町村の中が分かれる場合（町丁目や空港の区域など）は「一部の地域」として斜線で示し、範囲は条文で確かめられるよう原文を載せています。税務署の管轄区域を合わせると、全国の市区町村を漏れなく、全域としては重複なく覆うことを確かめました。浜松市の税務署は2024年の区再編後の区名で定められているため、浜松市全体を「一部」として表示します。`;
+render();
+layout(); svg.call(zoom.transform,homeT());
+const ro=new ResizeObserver(()=>{ layout(); if(!state.sel&&!state.muni&&!state.pref) svg.call(zoom.transform,homeT()); });
+ro.observe(svg.node());
+})();
+</script>
+</body>
+</html>
