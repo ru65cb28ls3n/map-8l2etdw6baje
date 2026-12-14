@@ -386,12 +386,12 @@ main.col{padding-top:clamp(36px,5vw,56px)}
     <li>造幣局 <a href="https://www.mint.go.jp/" target="_blank" rel="noopener">www.mint.go.jp</a>、国立印刷局「施設案内・アクセス」 <a href="https://www.npb.go.jp/guide/organization/honkyoku.html" target="_blank" rel="noopener">www.npb.go.jp</a>、酒類総合研究所 <a href="https://www.nrib.go.jp/" target="_blank" rel="noopener">www.nrib.go.jp</a></li>
     <li>位置：国土地理院 アドレス検索API（msearch.gsi.go.jp）</li>
     <li>管轄区域：e-Gov法令検索の<a href="https://laws.e-gov.go.jp/law/413M60000040001" target="_blank" rel="noopener">財務省組織規則</a>（令和8年10月1日施行版。別表第二＝財務局等の出張所、別表第三・第六＝税関支署、別表第九・第十＝税務署）、<a href="https://laws.e-gov.go.jp/law/412CO0000000250" target="_blank" rel="noopener">財務省組織令</a>（令和8年4月1日施行版。第80・82・84・86・96・98条と別表＝財務局・財務支局・税関・国税局・財務事務所）、<a href="https://laws.e-gov.go.jp/law/345M50000040017" target="_blank" rel="noopener">国税不服審判所組織規則</a>（令和8年7月10日施行版。支部）、<a href="https://laws.e-gov.go.jp/law/413M60000002004" target="_blank" rel="noopener">沖縄総合事務局組織規則</a>（令和8年11月1日施行版。財務出張所）。財務省（本省）と国税庁（本庁）は全国。業務センターは担当税務署の管轄区域の合計。審判所の支所の担当地域は法令に規定がなく、国税不服審判所「提出先一覧」による。税関の出張所・監視署は法令に管轄区域の定めがないため表示しません。</li>
-    <li>管轄区域の人口：総務省統計局「令和7年国勢調査 人口等基本集計」第1-1表（2025年10月1日現在、2026年9月29日公表） <a href="https://www.e-stat.go.jp/stat-search/files?toukei=00200521&tstat=000001230925" target="_blank" rel="noopener">e-Stat</a>。市区町村（政令市は区）の人口を管轄区域に足し合わせた。「一部の地域」の市区町村は中の内訳が分からないため、同じ種別でその市区町村を分け合う施設の数で等分し、1つだけなら半分とした推計。業務センターは担当税務署の合計。浜松市は市全体。税務署524署の合計は全国人口と一致（丸めで1人の差）</li>
+    <li>管轄区域の人口：総務省統計局「令和7年国勢調査 人口等基本集計」第1-1表（2025年10月1日現在、2026年9月29日公表） <a href="https://www.e-stat.go.jp/stat-search/files?toukei=00200521&tstat=000001230925" target="_blank" rel="noopener">e-Stat</a>。市区町村（政令市は区）の人口を管轄区域に足し合わせた。「一部の地域」の市区町村は、税務署については同じ調査の小地域集計 第1-2表（町丁・字等別人口、2026年12月1日公表） <a href="https://www.e-stat.go.jp/stat-search/files?toukei=00200521&tstat=000001230925" target="_blank" rel="noopener">e-Stat</a> を財務省組織規則の町丁名と突き合わせて推計（2〜3署で分け合う41市区町村。町丁の区切りが合わないもの・番地単位のものはその町丁の半分。岐阜市は線路で区切られているため等分）。税務署以外は内訳が分からないため、同じ種別でその市区町村を分け合う施設の数で等分し、1つだけなら半分とした推計。業務センターは担当税務署の合計。浜松市は市全体。税務署524署の合計は全国人口と一致</li>
     <li>市区町村の境界：「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。2021年1月1日時点のデータを、<a href="https://github.com/smartnews-smri/japan-topography" target="_blank" rel="noopener">スマートニュース メディア研究所 japan-topography</a>（簡略化1％版）から取得し、さらに簡略化</li>
     <li>検索の読みがな（都道府県・市区町村・町字）：<a href="https://github.com/geolonia/japanese-addresses" target="_blank" rel="noopener">Geolonia 住所データ japanese-addresses</a>（CC BY 4.0、2026年12月12日取得）。拠点名の読みは、これと一般語の読みを組み合わせて機械的に付け、読みの分かれる地名は手で確認</li>
     <li>データセット：<a href="data/mof_facilities_dataset.xlsx" download>財務省関連施設データセット（Excel）</a>。CSV：<a href="data/mof_facilities.csv" download>施設一覧</a>、<a href="data/mof_municipalities.csv" download>市区町村別</a>、<a href="data/mof_prefectures.csv" download>都道府県別</a>、<a href="data/mof_jurisdiction.csv" download>管轄区域</a></li>
   </ul>
-  <p class="stamp"><b>Last updated（最終更新日）：2026年12月14日</b> · データ最終更新日：2026年12月14日［管轄区域の人口：令和7年国勢調査 2025年10月1日現在（2026年9月29日公表）／国税庁 税務署一覧・業務センター・税務大学校：2026年12月14日確認（ページに更新日の記載なし）／国税不服審判所 提出先一覧：2026年12月14日確認／管轄区域：財務省組織規則 令和8年10月1日施行版・財務省組織令 令和8年4月1日施行版・国税不服審判所組織規則 令和8年7月10日施行版・沖縄総合事務局組織規則 令和8年11月1日施行版（いずれも2026年12月11日にe-Gov法令APIで取得）／財務省 情報公開窓口一覧：令和8年（2026年）1月29日現在／税関 官署所在地：2026年12月11日取得（ページに更新日の記載なし）／国立印刷局：2026年12月11日取得／日本銀行 歳入金等取扱庁一覧：2026年10月1日現在（2026年10月13日更新）／国土数値情報 国・都道府県の機関：2022年度（令和4年度）版／市区町村の境界：2021年1月1日時点／検索の読みがな：Geolonia japanese-addresses 2026年12月12日取得］</p>
+  <p class="stamp"><b>Last updated（最終更新日）：2026年12月14日</b> · データ最終更新日：2026年12月14日［管轄区域の人口：令和7年国勢調査 2025年10月1日現在（人口等基本集計 2026年9月29日公表・小地域集計 2026年12月1日公表）／国税庁 税務署一覧・業務センター・税務大学校：2026年12月14日確認（ページに更新日の記載なし）／国税不服審判所 提出先一覧：2026年12月14日確認／管轄区域：財務省組織規則 令和8年10月1日施行版・財務省組織令 令和8年4月1日施行版・国税不服審判所組織規則 令和8年7月10日施行版・沖縄総合事務局組織規則 令和8年11月1日施行版（いずれも2026年12月11日にe-Gov法令APIで取得）／財務省 情報公開窓口一覧：令和8年（2026年）1月29日現在／税関 官署所在地：2026年12月11日取得（ページに更新日の記載なし）／国立印刷局：2026年12月11日取得／日本銀行 歳入金等取扱庁一覧：2026年10月1日現在（2026年10月13日更新）／国土数値情報 国・都道府県の機関：2022年度（令和4年度）版／市区町村の境界：2021年1月1日時点／検索の読みがな：Geolonia japanese-addresses 2026年12月12日取得］</p>
 </footer>
 </main>
 
@@ -580,12 +580,13 @@ function covNames(d){
   return h;
 }
 // 管轄区域の人口（2025年国勢調査）と、同じ種別の中での順位
-const popGroup=d=>d.k==="国税不服審判所"?(d.n.includes("支所")?"国税不服審判所の支所":"国税不服審判所の支部"):d.k;
+const popGroup=d=>d.k==="国税不服審判所"?(d.n.includes("支所")?"国税不服審判所の支所":"国税不服審判所の支部"):(d.k==="財務事務所"||d.k==="出張所")?"財務事務所・出張所":d.k;
 function popBlock(d){
   if(d.pop==null) return "";
   const rank=d.popRank?`<span class="prk">${esc(popGroup(d))}${fmtN(d.popOf)}${d.k==="税務署"?"署":"か所"}中 <b>${fmtN(d.popRank)}位</b></span>`:"";
   const how=d.k==="業務センター"?"担当税務署の管轄人口の合計。":(d.k==="本省"||d.k==="国税庁")?"全国の人口。":"";
-  const est=d.popEst?`うち${fmtN(d.popEst)}人は「一部の地域」の市区町村の推計（中の内訳が分からないため、同じ種別で分け合う施設の数で等分。1つだけなら半分）。`:"";
+  const ph=d.popHow||"", eq="中の内訳が分からないため、同じ種別で分け合う施設の数で等分。1つだけなら半分", sm="2025年国勢調査の小地域集計にある町丁・字別の人口から";
+  const est=d.popEst?`うち${fmtN(d.popEst)}人は「一部の地域」の市区町村の推計（${ph==="small"?sm:ph.includes("small")?sm+"。一部は"+eq:eq}）。`:"";
   return `<div class="pop"><span class="h">管轄区域の人口</span><span class="pv">${fmtN(d.pop)}<small>人</small></span>${rank}<p class="sub" style="margin:2px 0 0">${how}${est}2025年国勢調査（10月1日現在）。</p></div>`;
 }
 function covBlock(d){
@@ -678,7 +679,7 @@ const fac={sys:"", kg:"", q:"", sort:"sys", dir:1};
 const KINDGROUPS={
   "本省・施設等機関":[["本省",d=>d.k==="本省"],["財総研",d=>d.n.startsWith("財務総合政策研究所")],["会計センター",d=>d.n==="会計センター"]],
   "国税":[["庁・局",d=>d.k==="国税庁"||d.k==="国税局"],["税務署",d=>d.k==="税務署"],["業務センター",d=>d.k==="業務センター"],["国税不服審判所（支部）",d=>d.k==="国税不服審判所"&&!d.n.includes("支所")],["国税不服審判所（支所）",d=>d.k==="国税不服審判所"&&d.n.includes("支所")],["税務大学校",d=>d.k==="税務大学校"]],
-  "財務局":[["財務局・財務支局",d=>d.k==="財務局・財務支局"],["財務事務所",d=>d.k==="財務事務所"],["出張所",d=>d.k==="出張所"]],
+  "財務局":[["財務局・財務支局",d=>d.k==="財務局・財務支局"],["財務事務所・出張所",d=>d.k==="財務事務所"||d.k==="出張所"]],
   "税関":[["本関",d=>d.k==="税関本関"],["支署",d=>d.k==="税関支署"],["出張所",d=>d.k==="税関出張所"],["監視署",d=>d.k==="監視署"],["税関研修所",d=>d.k==="税関研修所"],["関税中央分析所",d=>d.k==="関税中央分析所"]]};
 const kgTest=()=>{ const g=(KINDGROUPS[fac.sys]||[]).find(([l])=>l===fac.kg); return g?g[1]:()=>true; };
 const facsys=document.getElementById("facsys");
