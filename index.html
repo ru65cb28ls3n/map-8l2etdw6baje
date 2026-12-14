@@ -337,7 +337,7 @@ main.col{padding-top:clamp(36px,5vw,56px)}
 <main class="col">
 <section class="sec ledger" id="ledgersec">
   <h2><span id="ltitle">施設一覧</span> <span class="ltabs" id="ltabs"><button type="button" class="stchip" data-t="fac" aria-pressed="true">施設一覧</button><button type="button" class="stchip" data-t="muni" aria-pressed="false">市区町村</button><button type="button" class="stchip" data-t="pref" aria-pressed="false">都道府県</button></span> <button type="button" class="stchip" id="f-pref" hidden title="都道府県の絞り込みを解除"></button></h2>
-  <div class="facctl" id="facctl" hidden><span id="facsys" role="group" aria-label="系統"></span><div id="facrow2"><span id="fackind" role="group" aria-label="種別"></span><label class="facsort">並べ替え <select id="facsort" aria-label="施設一覧の並べ替え"><option value="sys:1">系統・種別の順</option><option value="pop:-1">管轄人口の多い順</option><option value="pop:1">管轄人口の少ない順</option><option value="rank:1">人口順位（1位から）</option><option value="rank:-1">人口順位（下位から）</option><option value="n:1">施設名の順</option><option value="pref:1">都道府県の順</option></select></label></div><input id="facq" type="search" placeholder="表の中を絞り込み（名前・種別・住所）" aria-label="施設一覧を絞り込み"><span class="cnt" id="faccnt"></span></div>
+  <div class="facctl" id="facctl" hidden><span id="facsys" role="group" aria-label="系統"></span><div id="facrow2"><span id="fackind" role="group" aria-label="種別"></span><label class="facsort">並べ替え <select id="facsort" aria-label="施設一覧の並べ替え"><option value="sys:1">系統・種別の順</option><option value="pop:-1">管轄人口の多い順</option><option value="pop:1">管轄人口の少ない順</option><option value="n:1">施設名の五十音順</option><option value="pref:1">都道府県の順</option></select></label></div><input id="facq" type="search" placeholder="表の中を絞り込み（名前・種別・住所）" aria-label="施設一覧を絞り込み"><span class="cnt" id="faccnt"></span></div>
   <div class="tbl tblscroll"><table id="ledger"><thead></thead><tbody></tbody></table></div>
   <p class="srcline">行をクリックすると地図がそこに寄ります。出典は地図と同じ。表の元データは<a href="data/mof_facilities_dataset.xlsx" download>財務省関連施設データセット（Excel）</a>。</p>
   <p class="tblnote"><b>件数は組織の数</b>で、建物の数ではありません。たとえば東京都千代田区霞が関3-1-1には財務省本省、財務総合政策研究所、国税不服審判所本部が同居しており、3件と数えます。<b>市区町村は所在地の住所で決めています</b>（政令市は区ごと）。<b>財務局</b>には沖縄総合事務局財務部とその出張所を含みます。</p>
@@ -690,13 +690,14 @@ const facsort=document.getElementById("facsort");
 facsort.addEventListener("change",()=>{ const [k,dir]=facsort.value.split(":"); fac.sort=k; fac.dir=+dir; renderLedger(); });
 document.getElementById("facq").addEventListener("input",e=>{ fac.q=norm(e.target.value); renderLedger(); });
 const SYSI=Object.fromEntries(SYS.map((s,i)=>[s.k,i]));
-const FACCOLS=[["n","施設名",d=>d.n],["sys","系統",d=>SYSI[d.sys]*10+d.lv],["k","種別",d=>d.k],["pref","都道府県",d=>PREFS.indexOf(d.pref)],["muni","市区町村",d=>d.muniCd],["pop","管轄人口",d=>d.pop??null],["rank","人口順位",d=>d.popRank?(fac.kg?d.popRank:popGroup(d)+"\u0000"+String(d.popRank).padStart(4,"0")):null],["a","所在地",null]];
+const JA=new Intl.Collator("ja");
+const FACCOLS=[["n","施設名",d=>(READ.f&&READ.f[d.id]&&READ.f[d.id][0])||d.n],["sys","系統",d=>SYSI[d.sys]*10+d.lv],["k","種別",d=>d.k],["pref","都道府県",d=>PREFS.indexOf(d.pref)],["muni","市区町村",d=>d.muniCd],["pop","管轄人口",d=>d.pop??null],["rank","人口順位",d=>d.popRank?(fac.kg?d.popRank:popGroup(d)+"\u0000"+String(d.popRank).padStart(4,"0")):null],["a","所在地",null]];
 function renderFacList(){
   const kt=kgTest();
   const base=data.filter(d=>(!fac.sys||d.sys===fac.sys)&&kt(d)&&(!state.pref||d.pref===state.pref)&&(!fac.q||norm(d.n+d.k+d.a+d.pref+d.muniName).includes(fac.q)));
   const col=FACCOLS.find(c=>c[0]===fac.sort), key=col[2];
   // 値のない行（人口・順位なし）は昇順でも降順でも最後
-  const rows=base.slice().sort((a,b)=>{ const x=key(a),y=key(b); if(x==null||y==null){ if(x!=null) return -1; if(y!=null) return 1; } else if(x!==y) return (x<y?-1:1)*fac.dir; return SYSI[a.sys]-SYSI[b.sys]||a.lv-b.lv||PREFS.indexOf(a.pref)-PREFS.indexOf(b.pref)||a.id.localeCompare(b.id); });
+  const rows=base.slice().sort((a,b)=>{ const x=key(a),y=key(b); if(x==null||y==null){ if(x!=null) return -1; if(y!=null) return 1; } else if(x!==y) return (typeof x==="string"&&typeof y==="string"?JA.compare(x,y):(x<y?-1:1))*fac.dir; return SYSI[a.sys]-SYSI[b.sys]||a.lv-b.lv||PREFS.indexOf(a.pref)-PREFS.indexOf(b.pref)||a.id.localeCompare(b.id); });
   const sv=fac.sort+":"+fac.dir; if([...facsort.options].some(o=>o.value===sv)) facsort.value=sv; else if(fac.sort==="sys") facsort.value="sys:1"; else { facsort.value=""; }
   document.querySelector("#ledger thead").innerHTML="<tr>"+FACCOLS.map(([k,l,f])=>`<th${f?` class="sort" data-k="${k}" aria-sort="${fac.sort===k?(fac.dir>0?"ascending":"descending"):"none"}" tabindex="0"`:""}>${l}</th>`).join("")+"</tr>";
   document.getElementById("faccnt").textContent=`${fmtN(rows.length)}件${state.pref?`（${state.pref}のみ）`:""}・行をクリックで地図へ・管轄人口は2025年国勢調査、順位は同じ種別の中（※は「一部の地域」の推計を含む）`;
