@@ -144,7 +144,7 @@ main.col{padding-top:10px;padding-bottom:48px;display:grid;gap:clamp(28px,4vw,44
 .stchip{border:0;background:none;padding:4px 0;font:500 14px var(--f-body);color:var(--muted);cursor:pointer;min-height:34px}
 .stchip[aria-pressed="true"]{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink)}
 .stchip[hidden]{display:none!important}
-#f-pref{color:var(--ink);text-decoration:underline}
+#f-pref,#f-muni{color:var(--ink);text-decoration:underline}
 .facctl{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:0 0 10px}
 .facctl[hidden]{display:none}
 #facsys{display:flex;flex-wrap:wrap;gap:0 14px}
@@ -344,7 +344,7 @@ main.col{padding-top:clamp(36px,5vw,56px)}
 
 <main class="col">
 <section class="sec ledger" id="ledgersec">
-  <h2><span id="ltitle">施設一覧</span> <span class="ltabs" id="ltabs"><button type="button" class="stchip" data-t="fac" aria-pressed="true">施設一覧</button><button type="button" class="stchip" data-t="muni" aria-pressed="false">市区町村</button><button type="button" class="stchip" data-t="pref" aria-pressed="false">都道府県</button></span> <button type="button" class="stchip" id="f-pref" hidden title="都道府県の絞り込みを解除"></button></h2>
+  <h2><span id="ltitle">施設一覧</span> <span class="ltabs" id="ltabs"><button type="button" class="stchip" data-t="fac" aria-pressed="true">施設一覧</button><button type="button" class="stchip" data-t="pref" aria-pressed="false">都道府県</button><button type="button" class="stchip" data-t="muni" aria-pressed="false">市区町村</button></span> <button type="button" class="stchip" id="f-pref" hidden title="都道府県の絞り込みを解除"></button><button type="button" class="stchip" id="f-muni" hidden title="市区町村の絞り込みを解除"></button></h2>
   <div class="facctl" id="facctl" hidden><span id="facsys" role="group" aria-label="系統"></span><div id="facrow2"><span id="fackind" role="group" aria-label="種別"></span><label class="facsort">並べ替え <select id="facsort" aria-label="施設一覧の並べ替え"><option value="sys:1">系統・種別の順</option><option value="pop:-1">管轄人口の多い順</option><option value="pop:1">管轄人口の少ない順</option><option value="n:1">施設名の五十音順</option><option value="pref:1">都道府県の順</option></select></label></div><input id="facq" type="search" placeholder="表の中を絞り込み（名前・種別・住所）" aria-label="施設一覧を絞り込み"><span class="cnt" id="faccnt"></span></div>
   <div class="tbl tblscroll"><table id="ledger"><thead></thead><tbody></tbody></table></div>
   <p class="srcline">行をクリックすると地図がそこに寄ります。出典は地図と同じ。表の元データは<a href="data/mof_facilities_dataset.xlsx" download>財務省関連施設データセット（Excel）</a>。</p>
@@ -385,8 +385,8 @@ main.col{padding-top:clamp(36px,5vw,56px)}
     <li>会計センター：総務省 関東管区行政評価局「国の行政機関等の窓口案内」。財務総合政策研究所 <a href="https://www.mof.go.jp/pri/" target="_blank" rel="noopener">www.mof.go.jp/pri/</a></li>
     <li>造幣局 <a href="https://www.mint.go.jp/" target="_blank" rel="noopener">www.mint.go.jp</a>、国立印刷局「施設案内・アクセス」 <a href="https://www.npb.go.jp/guide/organization/honkyoku.html" target="_blank" rel="noopener">www.npb.go.jp</a>、酒類総合研究所 <a href="https://www.nrib.go.jp/" target="_blank" rel="noopener">www.nrib.go.jp</a></li>
     <li>位置：国土地理院 アドレス検索API（msearch.gsi.go.jp）</li>
-    <li>管轄区域：e-Gov法令検索の<a href="https://laws.e-gov.go.jp/law/413M60000040001" target="_blank" rel="noopener">財務省組織規則</a>（令和8年10月1日施行版。別表第二＝財務局等の出張所、別表第三・第六＝税関支署、別表第九・第十＝税務署）、<a href="https://laws.e-gov.go.jp/law/412CO0000000250" target="_blank" rel="noopener">財務省組織令</a>（令和8年4月1日施行版。第80・82・84・86・96・98条と別表＝財務局・財務支局・税関・国税局・財務事務所）、<a href="https://laws.e-gov.go.jp/law/345M50000040017" target="_blank" rel="noopener">国税不服審判所組織規則</a>（令和8年7月10日施行版。支部）、<a href="https://laws.e-gov.go.jp/law/413M60000002004" target="_blank" rel="noopener">沖縄総合事務局組織規則</a>（令和8年11月1日施行版。財務出張所）。財務省（本省）と国税庁（本庁）は全国。業務センターは担当税務署の管轄区域の合計。審判所の支所の担当地域は法令に規定がなく、国税不服審判所「提出先一覧」による。税関の出張所・監視署は法令に管轄区域の定めがないため表示しません。</li>
-    <li>管轄区域の人口：総務省統計局「令和7年国勢調査 人口等基本集計」第1-1表（2025年10月1日現在、2026年9月29日公表） <a href="https://www.e-stat.go.jp/stat-search/files?toukei=00200521&tstat=000001230925" target="_blank" rel="noopener">e-Stat</a>。市区町村（政令市は区）の人口を管轄区域に足し合わせた。「一部の地域」の市区町村は、税務署については同じ調査の小地域集計 第1-2表（町丁・字等別人口、2026年12月1日公表） <a href="https://www.e-stat.go.jp/stat-search/files?toukei=00200521&tstat=000001230925" target="_blank" rel="noopener">e-Stat</a> を財務省組織規則の町丁名と突き合わせて推計（2〜3署で分け合う41市区町村。町丁の区切りが合わないもの・番地単位のものはその町丁の半分。岐阜市は線路で区切られているため等分）。税務署以外は内訳が分からないため、同じ種別でその市区町村を分け合う施設の数で等分し、1つだけなら半分とした推計。業務センターは担当税務署の合計。浜松市は市全体。税務署524署の合計は全国人口と一致</li>
+    <li>管轄区域：e-Gov法令検索の<a href="https://laws.e-gov.go.jp/law/413M60000040001" target="_blank" rel="noopener">財務省組織規則</a>（令和8年10月1日施行版。別表第二＝財務局等の出張所、別表第三・第六＝税関支署、別表第九・第十＝税務署）、<a href="https://laws.e-gov.go.jp/law/412CO0000000250" target="_blank" rel="noopener">財務省組織令</a>（令和8年4月1日施行版。第80・82・84・86・96・98条と別表＝財務局・財務支局・税関・国税局・財務事務所）、<a href="https://laws.e-gov.go.jp/law/345M50000040017" target="_blank" rel="noopener">国税不服審判所組織規則</a>（令和8年7月10日施行版。支部）、<a href="https://laws.e-gov.go.jp/law/413M60000002004" target="_blank" rel="noopener">沖縄総合事務局組織規則</a>（令和8年11月1日施行版。財務出張所）。財務省（本省）・国税庁（本庁）・国税不服審判所（本部）は全国。業務センターは担当税務署の管轄区域の合計。税務署が分け合う市区町村は、総務省統計局「令和2年国勢調査 小地域（町丁・字等）境界データ」<a href="https://www.e-stat.go.jp/gis/statmap-search?type=2" target="_blank" rel="noopener">e-Stat</a>で受け持ちの範囲を塗り分け（境目の町丁は斜線）。審判所の支所の担当地域は法令に規定がなく、国税不服審判所「提出先一覧」による。税関の出張所・監視署は法令に管轄区域の定めがないため表示しません。</li>
+    <li>管轄区域の人口：総務省統計局「令和7年国勢調査 人口等基本集計」第1-1表（2025年10月1日現在、2026年9月29日公表） <a href="https://www.e-stat.go.jp/stat-search/files?toukei=00200521&tstat=000001230925" target="_blank" rel="noopener">e-Stat</a>。市区町村（政令市は区）の人口を管轄区域に足し合わせた。「一部の地域」の市区町村は、税務署については同じ調査の小地域集計 第1-2表（町丁・字等別人口、2026年12月1日公表） <a href="https://www.e-stat.go.jp/stat-search/files?toukei=00200521&tstat=000001230925" target="_blank" rel="noopener">e-Stat</a> を財務省組織規則の町丁名と突き合わせて推計（2〜3署で分け合う41市区町村。町丁の区切りが合わないもの・番地単位のものはその町丁の半分。岐阜市は法令が線路で区切っているため、町丁・字の代表点（Geolonia japanese-addresses）が高山本線・東海道本線（© OpenStreetMap contributors）の北か南かで分け、線路が通る町丁は半分）。税務署以外は内訳が分からないため、同じ種別でその市区町村を分け合う施設の数で等分し、1つだけなら半分とした推計。業務センターは担当税務署の合計。浜松市は市全体。税務署524署の合計は全国人口と一致</li>
     <li>市区町村の境界：「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。2021年1月1日時点のデータを、<a href="https://github.com/smartnews-smri/japan-topography" target="_blank" rel="noopener">スマートニュース メディア研究所 japan-topography</a>（簡略化1％版）から取得し、さらに簡略化</li>
     <li>検索の読みがな（都道府県・市区町村・町字）：<a href="https://github.com/geolonia/japanese-addresses" target="_blank" rel="noopener">Geolonia 住所データ japanese-addresses</a>（CC BY 4.0、2026年12月12日取得）。拠点名の読みは、これと一般語の読みを組み合わせて機械的に付け、読みの分かれる地名は手で確認</li>
     <li>データセット：<a href="data/mof_facilities_dataset.xlsx" download>財務省関連施設データセット（Excel）</a>。CSV：<a href="data/mof_facilities.csv" download>施設一覧</a>、<a href="data/mof_municipalities.csv" download>市区町村別</a>、<a href="data/mof_prefectures.csv" download>都道府県別</a>、<a href="data/mof_jurisdiction.csv" download>管轄区域</a></li>
@@ -492,7 +492,7 @@ const svg=d3.select("#map"), g=svg.append("g");
 const muniG=g.append("g");
 const muniPaths=muniG.selectAll("path").data(munis).join("path").attr("class","muni").attr("d",d=>d.d);
 const covG=g.append("g");
-const covFull=covG.append("path").attr("class","covfull"), covPart=covG.append("path").attr("class","covpart").attr("fill","url(#hatch)"), covLine=covG.append("path").attr("class","covline");
+const covFull=covG.append("path").attr("class","covfull"), covPart=covG.append("path").attr("class","covpart").attr("fill","url(#hatch)"), covLine=covG.append("path").attr("class","covline"), covSubLine=covG.append("path").attr("class","covline");
 const hatch=svg.append("defs").append("pattern").attr("id","hatch").attr("patternUnits","userSpaceOnUse").attr("width",3).attr("height",3).attr("patternTransform","rotate(45)");
 const hatchBg=hatch.append("rect").attr("width",3).attr("height",3).attr("opacity",.14), hatchLn=hatch.append("rect").attr("width",1.2).attr("height",3).attr("opacity",.75);
 const prefB=g.append("path").attr("class","prefb").attr("d",prefMesh);
@@ -540,16 +540,26 @@ function restyle(){
   muniPaths.attr("stroke-width",d=>(d.id===state.muni?1.6:.5)/K);
   prefB.attr("stroke-width",.8/K); coastB.attr("stroke-width",.3/K);
   const hw=5/K; hatch.attr("width",hw).attr("height",hw); hatchBg.attr("width",hw).attr("height",hw); hatchLn.attr("width",hw*.4).attr("height",hw);
-  covLine.attr("stroke-width",1.3/K);
+  covLine.attr("stroke-width",1.3/K); covSubLine.attr("stroke-width",1.3/K);
+}
+// 税務署が分け合う市区町村は、町丁・字の境界で受け持ちを塗る（part_areas.json：t=f 全部、t=h 一部）。読み込みは初めて使うときに
+let PART=null, partLoading=false;
+const PARTU=new Set(data.filter(d=>d.k==="税務署"&&(d.popHow||"").includes("small")).map(d=>d.id));
+function partOf(d){
+  if(d.k!=="税務署"||!d.covP.size) return null;
+  if(!PART){ if(!partLoading){ partLoading=true; fetch("part_areas.json").then(r=>r.ok?r.json():null).then(t=>{ PART=new Map(); if(t) for(const f of topojson.feature(t,t.objects.a).features){ const k=f.properties.o+"|"+f.properties.u; (PART.get(k)||PART.set(k,{}).get(k))[f.properties.t]=f; } drawCov(); }).catch(()=>{ PART=new Map(); }); } return null; }
+  const m=new Map(); for(const u of d.covP){ const p=PART.get(d.id+"|"+u); if(p) m.set(u,p); } return m.size?m:null;
 }
 function drawCov(){
   const d=state.cov&&BYID.get(state.cov);
-  if(!d||!d.cv){ covFull.attr("d",null); covPart.attr("d",null); covLine.attr("d",null); return; }
-  const col=css(SYSC[d.sys]);
-  covFull.attr("d",[...d.covF].map(id=>MUNI.get(id)?.d||"").join("")).attr("fill",col).attr("fill-opacity",.38);
-  covPart.attr("d",[...d.covP].map(id=>MUNI.get(id)?.d||"").join("")); hatchBg.attr("fill",col); hatchLn.attr("fill",col);
-  const inC=x=>d.covF.has(x.id)||d.covP.has(x.id);
+  if(!d||!d.cv){ covFull.attr("d",null); covPart.attr("d",null); covLine.attr("d",null); covSubLine.attr("d",null); return; }
+  const col=css(SYSC[d.sys]), sub=partOf(d)||new Map();
+  const fullP=[...d.covF].map(id=>MUNI.get(id)?.d||"").join("")+[...sub.values()].map(p=>p.f?gpath(p.f):"").join("");
+  covFull.attr("d",fullP).attr("fill",col).attr("fill-opacity",.38);
+  covPart.attr("d",[...d.covP].map(id=>sub.has(id)?(sub.get(id).h?gpath(sub.get(id).h):""):(MUNI.get(id)?.d||"")).join("")); hatchBg.attr("fill",col); hatchLn.attr("fill",col);
+  const inC=x=>d.covF.has(x.id)||(d.covP.has(x.id)&&!sub.has(x.id));
   covLine.attr("d",gpath(topojson.mesh(topo,topo.objects.m,(a,b)=>a===b?inC(a):inC(a)!==inC(b))));
+  covSubLine.attr("d",[...sub.values()].map(p=>(p.f?gpath(p.f):"")+(p.h?gpath(p.h):"")).join("")||null);
 }
 // 管轄区域に合わせて拡大。遠い離島（小笠原など）は枠に入れない
 function flyToCov(d){
@@ -580,11 +590,11 @@ function covNames(d){
   return h;
 }
 // 管轄区域の人口（2025年国勢調査）と、同じ種別の中での順位
-const popGroup=d=>d.k==="国税不服審判所"?(d.n.includes("支所")?"国税不服審判所の支所":"国税不服審判所の支部"):(d.k==="財務事務所"||d.k==="出張所")?"財務事務所・出張所":d.k;
+const popGroup=d=>d.k==="国税不服審判所"?"国税不服審判所":(d.k==="財務事務所"||d.k==="出張所")?"財務事務所・出張所":d.k;
 function popBlock(d){
   if(d.pop==null) return "";
   const rank=d.popRank?`<span class="prk">${esc(popGroup(d))}${fmtN(d.popOf)}${d.k==="税務署"?"署":"か所"}中 <b>${fmtN(d.popRank)}位</b></span>`:"";
-  const how=d.k==="業務センター"?"担当税務署の管轄人口の合計。":(d.k==="本省"||d.k==="国税庁")?"全国の人口。":"";
+  const how=d.k==="業務センター"?"担当税務署の管轄人口の合計。":(d.k==="本省"||d.k==="国税庁"||d.n==="国税不服審判所（本部）")?"全国の人口。":"";
   const ph=d.popHow||"", eq="中の内訳が分からないため、同じ種別で分け合う施設の数で等分。1つだけなら半分", sm="2025年国勢調査の小地域集計にある町丁・字別の人口から";
   const est=d.popEst?`うち${fmtN(d.popEst)}人は「一部の地域」の市区町村の推計（${ph==="small"?sm:ph.includes("small")?sm+"。一部は"+eq:eq}）。`:"";
   return `<div class="pop"><span class="h">管轄区域の人口</span><span class="pv">${fmtN(d.pop)}<small>人</small></span>${rank}<p class="sub" style="margin:2px 0 0">${how}${est}2025年国勢調査（10月1日現在）。</p></div>`;
@@ -596,11 +606,11 @@ function covBlock(d){
   }
   const on=state.cov===d.id, law=LAWURL.find(([k])=>d.cv.s.startsWith(k));
   const nF=d.covF.size, nP=d.covP.size;
-  return `<div class="cov"><h3>管轄区域</h3>${popBlock(d)}<p class="sub" style="margin:0">${nF?`全域 ${nF}市区町村`:""}${nF&&nP?"・":""}${nP?`一部 ${nP}市区町村（斜線）`:""}</p>
+  return `<div class="cov"><h3>管轄区域</h3>${popBlock(d)}<p class="sub" style="margin:0">${nF?`全域 ${nF}市区町村`:""}${nF&&nP?"・":""}${nP?`一部 ${nP}市区町村（${d.k==="税務署"&&PARTU.has(d.id)?"町丁・字の境界で塗り分け、境目の町丁は斜線":"斜線"}）`:""}</p>
   <button class="covbtn" type="button" data-cov="${esc(d.id)}" aria-pressed="${on}">${on?"地図に表示中":"地図に表示"}</button>
   ${covNames(d)}
   <div class="law">${esc(d.cv.t)}</div>
-  <p class="sub" style="margin:0">出典：${law?`<a href="${law[1]}" target="_blank" rel="noopener">${esc(d.cv.s)}</a>`:esc(d.cv.s)}${d.cv.t.includes("…")?"。町丁目の列挙など長い部分は「…」で省略、全文は出典の別表に。":""}${d.cv.nt?" "+esc(d.cv.nt):""}${nP?" 「一部」は市区町村の中の一部だけが管轄。地図は市区町村単位のため斜線で示し、範囲は条文を参照。":""}</p></div>`;
+  <p class="sub" style="margin:0">出典：${law?`<a href="${law[1]}" target="_blank" rel="noopener">${esc(d.cv.s)}</a>`:esc(d.cv.s)}${d.cv.t.includes("…")?"。町丁目の列挙など長い部分は「…」で省略、全文は出典の別表に。":""}${d.cv.nt?" "+esc(d.cv.nt):""}${nP?(PARTU.has(d.id)?" 「一部」は市区町村の中の一部だけが管轄。地図では、条文に挙がった町丁・字を令和2年国勢調査の境界（e-Stat）で塗り、条文と境界が合わない町丁と番地で分かれる町丁は斜線。":" 「一部」は市区町村の中の一部だけが管轄。地図は市区町村単位のため斜線で示し、範囲は条文を参照。"):""}</p></div>`;
 }
 const itemBtn=(d,extra="")=>`<button class="item" data-k="${esc(d.key)}" data-id="${esc(d.id)}"><b><i class="dot" style="width:10px;height:10px;background:var(${SYSC[d.sys]})"></i>${esc(d.n)}${extra}</b><span>${esc(d.k)} · ${esc(d.a.split(" ")[0])}</span></button>`;
 function bindItems(panel){ panel.querySelectorAll(".item").forEach(b=>b.onclick=()=>select(b.dataset.k,true,b.dataset.id)); }
@@ -674,11 +684,11 @@ function renderFacts(){
   document.getElementById("facts").innerHTML=`表示中 <b>${fmtN(vis.length)}</b>拠点・<b>${new Set(vis.map(d=>d.muniCd)).size}</b>市区町村`;
 }
 // ---- facility list (its own system picker; the map's system chips do not filter it)
-const fac={sys:"", kg:"", q:"", sort:"sys", dir:1};
+const fac={sys:"", kg:"", q:"", sort:"sys", dir:1, muni:""};   // muni: 市区町村別の行から開いたときの絞り込み（市区町村コード）
 // 系統ごとの種別のまとまり（人口の順位をつけた単位に合わせる）
 const KINDGROUPS={
   "本省・施設等機関":[["本省",d=>d.k==="本省"],["財総研",d=>d.n.startsWith("財務総合政策研究所")],["会計センター",d=>d.n==="会計センター"]],
-  "国税":[["庁・局",d=>d.k==="国税庁"||d.k==="国税局"],["税務署",d=>d.k==="税務署"],["業務センター",d=>d.k==="業務センター"],["国税不服審判所（支部）",d=>d.k==="国税不服審判所"&&!d.n.includes("支所")],["国税不服審判所（支所）",d=>d.k==="国税不服審判所"&&d.n.includes("支所")],["税務大学校",d=>d.k==="税務大学校"]],
+  "国税":[["庁・局",d=>d.k==="国税庁"||d.k==="国税局"],["税務署",d=>d.k==="税務署"],["業務センター",d=>d.k==="業務センター"],["国税不服審判所",d=>d.k==="国税不服審判所"],["税務大学校",d=>d.k==="税務大学校"]],
   "財務局":[["財務局・財務支局",d=>d.k==="財務局・財務支局"],["財務事務所・出張所",d=>d.k==="財務事務所"||d.k==="出張所"]],
   "税関":[["本関",d=>d.k==="税関本関"],["支署",d=>d.k==="税関支署"],["出張所",d=>d.k==="税関出張所"],["監視署",d=>d.k==="監視署"],["税関研修所",d=>d.k==="税関研修所"],["関税中央分析所",d=>d.k==="関税中央分析所"]]};
 const kgTest=()=>{ const g=(KINDGROUPS[fac.sys]||[]).find(([l])=>l===fac.kg); return g?g[1]:()=>true; };
@@ -698,6 +708,7 @@ facsort.addEventListener("change",()=>{ const [k,dir]=facsort.value.split(":"); 
 document.getElementById("facq").addEventListener("input",e=>{ fac.q=norm(e.target.value); renderLedger(); });
 const SYSI=Object.fromEntries(SYS.map((s,i)=>[s.k,i]));
 const JA=new Intl.Collator("ja");
+const MUNINAME=cd=>data.find(x=>x.muniCd===cd)?.muniName||cd;
 // in the table a facility goes by its own name (姉崎出張所), and the body above it (横浜税関) has its own column
 const BYN=new Map(data.map(d=>[d.n,d]));
 const rdOf=d=>(READ.f&&READ.f[d.id])||[];
@@ -711,13 +722,13 @@ const SHORT=new Map(data.map(d=>{
 const FACCOLS=[["n","施設名",d=>SHORT.get(d.id).r],["up","上位の管轄",d=>SHORT.get(d.id).ur||null],["sys","系統",d=>SYSI[d.sys]*10+d.lv],["k","種別",d=>d.k],["pref","都道府県",d=>PREFS.indexOf(d.pref)],["muni","市区町村",d=>d.muniCd],["pop","管轄人口",d=>d.pop??null],["rank","人口順位",d=>d.popRank?(fac.kg?d.popRank:popGroup(d)+"\u0000"+String(d.popRank).padStart(4,"0")):null],["a","所在地",null]];
 function renderFacList(){
   const kt=kgTest();
-  const base=data.filter(d=>(!fac.sys||d.sys===fac.sys)&&kt(d)&&(!state.pref||d.pref===state.pref)&&(!fac.q||norm(d.n+(d.par||"")+d.k+d.a+d.pref+d.muniName).includes(fac.q)));
+  const base=data.filter(d=>(!fac.sys||d.sys===fac.sys)&&kt(d)&&(!state.pref||d.pref===state.pref)&&(!fac.muni||d.muniCd===fac.muni)&&(!fac.q||norm(d.n+(d.par||"")+d.k+d.a+d.pref+d.muniName).includes(fac.q)));
   const col=FACCOLS.find(c=>c[0]===fac.sort), key=col[2];
   // 値のない行（人口・順位なし）は昇順でも降順でも最後
   const rows=base.slice().sort((a,b)=>{ const x=key(a),y=key(b); if(x==null||y==null){ if(x!=null) return -1; if(y!=null) return 1; } else if(x!==y) return (typeof x==="string"&&typeof y==="string"?JA.compare(x,y):(x<y?-1:1))*fac.dir; return SYSI[a.sys]-SYSI[b.sys]||a.lv-b.lv||PREFS.indexOf(a.pref)-PREFS.indexOf(b.pref)||a.id.localeCompare(b.id); });
   const sv=fac.sort+":"+fac.dir; if([...facsort.options].some(o=>o.value===sv)) facsort.value=sv; else if(fac.sort==="sys") facsort.value="sys:1"; else { facsort.value=""; }
   document.querySelector("#ledger thead").innerHTML="<tr>"+FACCOLS.map(([k,l,f])=>`<th${f?` class="sort" data-k="${k}" aria-sort="${fac.sort===k?(fac.dir>0?"ascending":"descending"):"none"}" tabindex="0"`:""}>${l}</th>`).join("")+"</tr>";
-  document.getElementById("faccnt").textContent=`${fmtN(rows.length)}件${state.pref?`（${state.pref}のみ）`:""}・行をクリックで地図へ・管轄人口は2025年国勢調査、順位は同じ種別の中（※は「一部の地域」の推計を含む）`;
+  document.getElementById("faccnt").textContent=`${fmtN(rows.length)}件${fac.muni?`（${state.pref} ${MUNINAME(fac.muni)}のみ）`:state.pref?`（${state.pref}のみ）`:""}・行をクリックで地図へ・管轄人口は2025年国勢調査、順位は同じ種別の中（※は「一部の地域」の推計を含む）`;
   return rows.map(d=>`<tr class="row" tabindex="0" data-id="${esc(d.id)}"><td><i class="dot" style="width:9px;height:9px;background:var(${SYSC[d.sys]});margin-right:6px"></i>${esc(SHORT.get(d.id).s)}</td><td>${esc(SHORT.get(d.id).up||"–")}</td><td>${esc(SYSS[d.sys])}</td><td>${esc(d.k)}</td><td>${esc(d.pref)}</td><td>${esc(d.muniName)}</td><td class="num">${d.pop==null?"–":fmtN(d.pop)+(d.popEst?"<sup>※</sup>":"")}</td><td class="num">${d.popRank?`${fmtN(d.popRank)}<span class="of">/${fmtN(d.popOf)}</span>`:"–"}</td><td class="addr">${esc(d.a)}</td></tr>`).join("")||`<tr><td colspan="9">該当する施設はありません</td></tr>`;
 }
 // the total as a number and a bar split by system, so the table reads like a chart
@@ -745,7 +756,7 @@ function renderLedger(){
     rows=d3.rollups(base,v=>v,d=>d.muniCd).map(([cd,v])=>({cd,disp:v[0].disp,name:v[0].muniName,pref:v[0].pref,n:v.length,c:SYS.map(s=>v.filter(d=>d.sys===s.k).length)}))
       .sort((a,b)=>b.n-a.n||a.cd.localeCompare(b.cd));
     const mx=d3.max(rows,r=>r.n)||1;
-    html=rows.map(r=>`<tr class="row" tabindex="0" data-m="${esc(r.disp)}"><td>${esc(r.name)}</td><td>${esc(r.pref)}</td>${barCell(r,mx)}${r.c.map(x=>`<td class="n">${x||"–"}</td>`).join("")}</tr>`).join("");
+    html=rows.map(r=>`<tr class="row" tabindex="0" data-m="${esc(r.disp)}" data-cd="${esc(r.cd)}"><td>${esc(r.name)}</td><td>${esc(r.pref)}</td>${barCell(r,mx)}${r.c.map(x=>`<td class="n">${x||"–"}</td>`).join("")}</tr>`).join("");
   } else {
     document.querySelector("#ledger thead").innerHTML=`<tr><th>都道府県</th><th class="tot">合計</th><th class="n">市区町村</th>${cols}</tr>`;
     rows=PREFS.map(p=>{ const v=base.filter(d=>d.pref===p); return {p,n:v.length,m:new Set(v.map(d=>d.muniCd)).size,c:SYS.map(s=>v.filter(d=>d.sys===s.k).length)}; })
@@ -755,9 +766,12 @@ function renderLedger(){
   }
   document.querySelector("#ledger tbody").innerHTML=html;
   document.querySelectorAll("#ledger tr.row").forEach(tr=>{ const go=()=>{
-      if(tr.dataset.m){ if(state.view!=="muni") state.view="muni"; selectMuni(tr.dataset.m,true); }
-      else { state.pref=tr.dataset.p; state.sel=null; state.muni=null; render(); zoomToPref(); }
-      document.getElementById("mapbox").scrollIntoView({behavior:"smooth",block:"start"}); };
+      // a place opens the list of the facilities in it; the map follows
+      if(tr.dataset.m){ const d=data.find(x=>x.muniCd===tr.dataset.cd); state.pref=d?d.pref:state.pref; fac.muni=tr.dataset.cd; fac.sys=""; fac.kg=""; state.tab="fac";
+        if(state.view!=="muni") state.view="muni"; selectMuni(tr.dataset.m,true); }
+      else { state.pref=tr.dataset.p; fac.muni=""; fac.sys=""; fac.kg=""; state.tab="fac"; state.sel=null; state.muni=null; render(); zoomToPref(); }
+      renderFacSys(); renderLedger();
+      document.getElementById("ledger").closest("section,.sec")?.scrollIntoView({behavior:"smooth",block:"start"}); };
     tr.onclick=go; tr.onkeydown=e=>{ if(e.key==="Enter") go(); }; });
 }
 function zoomToPref(){
@@ -789,8 +803,10 @@ function render(){
     g.querySelector(".chip").setAttribute("aria-pressed",on); g.classList.toggle("off",!on);
     if(g.querySelector("select")) g.querySelector("select").value=state.lvl[k];
     g.querySelector(".cnt").textContent=data.filter(d=>d.sys===k&&lvlOk(d)).length; });
+  if(fac.muni&&(!state.pref||data.find(x=>x.muniCd===fac.muni)?.pref!==state.pref)) fac.muni="";
   renderLegend(); renderFacts(); renderPanel(); renderLedger();
   const sb=document.getElementById("f-pref"); sb.hidden=!state.pref; if(state.pref) sb.innerHTML=`都道府県：<b>${esc(state.pref)}</b> &times;`;
+  const mb=document.getElementById("f-muni"); mb.hidden=!fac.muni; if(fac.muni) mb.innerHTML=`市区町村：<b>${esc(MUNINAME(fac.muni))}</b> &times;`;
 }
 const tip=document.getElementById("tip"), box=document.getElementById("mapbox");
 function showTip(e,html){ const r=box.getBoundingClientRect(); tip.innerHTML=html; tip.hidden=false; let x=e.clientX-r.left+12,y=e.clientY-r.top+12; if(x>r.width-290) x-=300; tip.style.left=x+"px"; tip.style.top=y+"px"; }
@@ -855,7 +871,8 @@ svg.on("mousemove",e=>{
     // the sea or any other empty spot: back to the overview, as the panel's back button does (a drag to pan is not a click)
     if(state.sel||state.muni||state.cov||state.pick){ state.sel=null; state.muni=null; state.cov=null; state.focus=null; state.pick=null; render(); }
   });
-document.getElementById("f-pref").onclick=()=>{ state.pref=""; state.sel=null; state.muni=null; render(); zoomToPref(); };
+document.getElementById("f-pref").onclick=()=>{ state.pref=""; fac.muni=""; state.sel=null; state.muni=null; render(); zoomToPref(); };
+document.getElementById("f-muni").onclick=()=>{ fac.muni=""; render(); };
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",render);
 new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 
