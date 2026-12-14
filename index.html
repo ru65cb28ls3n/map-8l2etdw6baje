@@ -312,16 +312,24 @@ main.col{padding-top:clamp(36px,5vw,56px)}
   #map{height:clamp(540px,calc(100vh - 110px),1400px)}
 }
 @media (max-width:899px){.fig{padding:0}}
+/* the search sits right after the system chips */
+.tools{justify-content:flex-start;gap:10px 18px}
+.tools .filters{flex:0 1 auto}
+.tools .search{flex:1 1 240px;max-width:360px}
+#q{border-color:var(--muted);background-color:var(--bg)}
+.band.nopanel{grid-template-columns:minmax(0,1fr)}
+.band.nopanel .panel{display:none}
+@media (max-width:899px){.tools .search{flex:1 1 100%}}
 </style>
 </head>
 <body>
 <header class="col top">
   <h1>財務省関連拠点マップ</h1>
-  <div class="hrow"><p class="meta">2026年12月14日更新</p><div class="search" role="search"><label class="lab" for="q">検索</label><div class="sbox"><input id="q" type="search" placeholder="市区町村名・拠点名・よみ・住所" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="qres" aria-expanded="false"><ul id="qres" role="listbox" aria-label="検索結果" hidden></ul></div></div></div>
+  <div class="hrow"><p class="meta">2026年12月14日更新</p></div>
 </header>
 
 <div class="fig">
-<div class="tools"><div class="filters" id="filters" role="group" aria-label="表示する系統（チェックで表示／非表示、右の欄で本局・出張所クラスを選択）"><span class="lab">表示する系統</span></div></div>
+<div class="tools"><div class="filters" id="filters" role="group" aria-label="表示する系統（チェックで表示／非表示、右の欄で本局・出張所クラスを選択）"><span class="lab">表示する系統</span></div><div class="search" role="search"><label class="lab" for="q">検索</label><div class="sbox"><input id="q" type="search" placeholder="市区町村名・拠点名・よみ・住所" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="qres" aria-expanded="false"><ul id="qres" role="listbox" aria-label="検索結果" hidden></ul></div></div></div>
 
 <div class="band" id="mapbox">
   <div class="mapwrap">
@@ -602,7 +610,8 @@ function ownersHtml(id){
   return `<h3 style="margin-top:16px">この市区町村を管轄する拠点</h3><p class="sub" style="margin:0 0 6px">法令の別表などによる管轄区域。クリックでその拠点の管轄区域を地図に表示。</p>`+o.map(x=>itemBtn(x.d,x.part?`<span class="pt">（一部の地域）</span>`:"")).join("");
 }
 function renderPanel(){
-  const panel=document.getElementById("panel");
+  const panel=document.getElementById("panel"), band=document.getElementById("mapbox");
+  band.classList.remove("nopanel");
   const pd=state.sel&&groups.get(state.sel)?(groups.get(state.sel).find(d=>d.id===state.focus)||groups.get(state.sel).slice().sort((a,b)=>a.lv-b.lv)[0]):null;
   panel.style.borderTopColor=pd?`var(${SYSC[pd.sys]})`:"";
   if(state.pick){
@@ -635,10 +644,7 @@ function renderPanel(){
     return;
   }
   if(state.view==="muni"){
-    const top=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,8);
-    panel.innerHTML=`<div class="hint"><p>地図の点を押すと、その拠点の所在地と、法令で決まった受け持ちの区域（管轄区域）がここに出ます。市区町村を押すと、そこにある拠点と、そこを受け持つ拠点が出ます。</p></div><h2>拠点の多い市区町村</h2>`
-      +top.map(([id,n])=>`<button class="item" data-m="${esc(id)}"><b>${esc(MUNI.get(id)?.properties.n||id)} <span style="font:500 12px var(--f-data);color:var(--muted)">${n}件</span></b><span>${esc(MUNI.get(id)?.properties.p||"")}</span></button>`).join("");
-    panel.querySelectorAll(".item").forEach(b=>b.onclick=()=>selectMuni(b.dataset.m,true));
+    panel.innerHTML=""; band.classList.add("nopanel");   // nothing picked: the map takes the whole width
     return;
   }
   const top=vis.filter(d=>d.lv<=2).sort((a,b)=>a.lv-b.lv||SYS.findIndex(s=>s.k===a.sys)-SYS.findIndex(s=>s.k===b.sys)||PREFS.indexOf(a.pref)-PREFS.indexOf(b.pref));
@@ -691,17 +697,27 @@ facsort.addEventListener("change",()=>{ const [k,dir]=facsort.value.split(":"); 
 document.getElementById("facq").addEventListener("input",e=>{ fac.q=norm(e.target.value); renderLedger(); });
 const SYSI=Object.fromEntries(SYS.map((s,i)=>[s.k,i]));
 const JA=new Intl.Collator("ja");
-const FACCOLS=[["n","施設名",d=>(READ.f&&READ.f[d.id]&&READ.f[d.id][0])||d.n],["sys","系統",d=>SYSI[d.sys]*10+d.lv],["k","種別",d=>d.k],["pref","都道府県",d=>PREFS.indexOf(d.pref)],["muni","市区町村",d=>d.muniCd],["pop","管轄人口",d=>d.pop??null],["rank","人口順位",d=>d.popRank?(fac.kg?d.popRank:popGroup(d)+"\u0000"+String(d.popRank).padStart(4,"0")):null],["a","所在地",null]];
+// in the table a facility goes by its own name (姉崎出張所), and the body above it (横浜税関) has its own column
+const BYN=new Map(data.map(d=>[d.n,d]));
+const rdOf=d=>(READ.f&&READ.f[d.id])||[];
+const baseRead=d=>{ const r=rdOf(d); if(!r.length) return ""; return /（.+）$/.test(d.n)&&r.length>1?r[0].slice(0,r[0].length-r[r.length-1].length):r[0]; };   // 函館税関（本関） → はこだてぜいかん
+const SHORT=new Map(data.map(d=>{
+  const p=d.par||"", P=p?(BYN.get(p)||data.find(x=>x.n.startsWith(p+"（"))):null;
+  const s=(p&&d.n.startsWith(p)?d.n.slice(p.length).trim():"")||d.n;
+  let r=rdOf(d)[0]||d.n; if(P&&s!==d.n){ const pr=baseRead(P); if(pr&&r.startsWith(pr)) r=r.slice(pr.length); }
+  return [d.id,{s,r,up:p,ur:P?(baseRead(P)||p):p}];
+}));
+const FACCOLS=[["n","施設名",d=>SHORT.get(d.id).r],["up","上位の管轄",d=>SHORT.get(d.id).ur||null],["sys","系統",d=>SYSI[d.sys]*10+d.lv],["k","種別",d=>d.k],["pref","都道府県",d=>PREFS.indexOf(d.pref)],["muni","市区町村",d=>d.muniCd],["pop","管轄人口",d=>d.pop??null],["rank","人口順位",d=>d.popRank?(fac.kg?d.popRank:popGroup(d)+"\u0000"+String(d.popRank).padStart(4,"0")):null],["a","所在地",null]];
 function renderFacList(){
   const kt=kgTest();
-  const base=data.filter(d=>(!fac.sys||d.sys===fac.sys)&&kt(d)&&(!state.pref||d.pref===state.pref)&&(!fac.q||norm(d.n+d.k+d.a+d.pref+d.muniName).includes(fac.q)));
+  const base=data.filter(d=>(!fac.sys||d.sys===fac.sys)&&kt(d)&&(!state.pref||d.pref===state.pref)&&(!fac.q||norm(d.n+(d.par||"")+d.k+d.a+d.pref+d.muniName).includes(fac.q)));
   const col=FACCOLS.find(c=>c[0]===fac.sort), key=col[2];
   // 値のない行（人口・順位なし）は昇順でも降順でも最後
   const rows=base.slice().sort((a,b)=>{ const x=key(a),y=key(b); if(x==null||y==null){ if(x!=null) return -1; if(y!=null) return 1; } else if(x!==y) return (typeof x==="string"&&typeof y==="string"?JA.compare(x,y):(x<y?-1:1))*fac.dir; return SYSI[a.sys]-SYSI[b.sys]||a.lv-b.lv||PREFS.indexOf(a.pref)-PREFS.indexOf(b.pref)||a.id.localeCompare(b.id); });
   const sv=fac.sort+":"+fac.dir; if([...facsort.options].some(o=>o.value===sv)) facsort.value=sv; else if(fac.sort==="sys") facsort.value="sys:1"; else { facsort.value=""; }
   document.querySelector("#ledger thead").innerHTML="<tr>"+FACCOLS.map(([k,l,f])=>`<th${f?` class="sort" data-k="${k}" aria-sort="${fac.sort===k?(fac.dir>0?"ascending":"descending"):"none"}" tabindex="0"`:""}>${l}</th>`).join("")+"</tr>";
   document.getElementById("faccnt").textContent=`${fmtN(rows.length)}件${state.pref?`（${state.pref}のみ）`:""}・行をクリックで地図へ・管轄人口は2025年国勢調査、順位は同じ種別の中（※は「一部の地域」の推計を含む）`;
-  return rows.map(d=>`<tr class="row" tabindex="0" data-id="${esc(d.id)}"><td><i class="dot" style="width:9px;height:9px;background:var(${SYSC[d.sys]});margin-right:6px"></i>${esc(d.n)}</td><td>${esc(SYSS[d.sys])}</td><td>${esc(d.k)}</td><td>${esc(d.pref)}</td><td>${esc(d.muniName)}</td><td class="num">${d.pop==null?"–":fmtN(d.pop)+(d.popEst?"<sup>※</sup>":"")}</td><td class="num">${d.popRank?`${fmtN(d.popRank)}<span class="of">/${fmtN(d.popOf)}</span>`:"–"}</td><td class="addr">${esc(d.a)}</td></tr>`).join("")||`<tr><td colspan="8">該当する施設はありません</td></tr>`;
+  return rows.map(d=>`<tr class="row" tabindex="0" data-id="${esc(d.id)}"><td><i class="dot" style="width:9px;height:9px;background:var(${SYSC[d.sys]});margin-right:6px"></i>${esc(SHORT.get(d.id).s)}</td><td>${esc(SHORT.get(d.id).up||"–")}</td><td>${esc(SYSS[d.sys])}</td><td>${esc(d.k)}</td><td>${esc(d.pref)}</td><td>${esc(d.muniName)}</td><td class="num">${d.pop==null?"–":fmtN(d.pop)+(d.popEst?"<sup>※</sup>":"")}</td><td class="num">${d.popRank?`${fmtN(d.popRank)}<span class="of">/${fmtN(d.popOf)}</span>`:"–"}</td><td class="addr">${esc(d.a)}</td></tr>`).join("")||`<tr><td colspan="9">該当する施設はありません</td></tr>`;
 }
 // the total as a number and a bar split by system, so the table reads like a chart
 const barCell=(r,mx)=>`<td class="tot"><div class="tw"><span class="tb" style="width:${(r.n/mx*80).toFixed(1)}%">${r.c.map((x,i)=>x?`<i style="flex:${x};background:var(${SYS[i].c})"></i>`:"").join("")}</span><b>${r.n||"–"}</b></div></td>`;
