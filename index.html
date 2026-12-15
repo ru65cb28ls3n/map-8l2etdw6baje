@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>財務省関連拠点マップ</title>
-<meta name="description" content="財務省の本省、財務局、税関、国税局・税務署、所管独立行政法人など921拠点の所在地と、法令で定められた管轄区域を示すインタラクティブ地図。">
+<meta name="description" content="財務省の本省、財務局、税関、国税局・税務署、所管独立行政法人など939拠点の所在地と、法令で定められた管轄区域を示すインタラクティブ地図（財務省とは関係のない非公式の地図）。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap">
@@ -129,6 +129,8 @@ dd{margin:0;word-break:break-word}
 .cov{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
 .cov h3{margin:0 0 4px}
 .cov .law{font-size:12.5px;color:var(--muted);line-height:1.7;margin:8px 0}
+.cov .law.clamp{display:-webkit-box;-webkit-line-clamp:4;line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:2px}
+.cov .lawmore{font:inherit;font-size:12px;color:var(--ink);background:none;border:0;padding:0;margin:0 0 8px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .cov .names{margin:4px 0;line-height:1.6}
 .cov .names i{font-style:normal;color:var(--muted)}
 .hint{margin:0 0 12px;font-size:13.5px}
@@ -173,6 +175,7 @@ td.tot{width:30%;min-width:150px}
 .tb{display:flex;height:9px;gap:1px;min-width:2px}
 .tb i{min-width:1px}
 td.tot b{font-weight:700;font-variant-numeric:tabular-nums;font-size:13.5px}
+#ledger td.empty{color:var(--muted);padding:12px 8px}
 #ledger td.addr{white-space:normal;min-width:220px;color:var(--muted);font-size:13px}
 #ledger td.web{white-space:nowrap;font-size:13px}
 #ledger td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -291,6 +294,10 @@ main.col{padding-top:clamp(36px,5vw,56px)}
 .tools{padding:12px 0}
 .hrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin-top:14px}
 .hrow .meta{margin:0}
+.ttl{display:flex;align-items:center;gap:clamp(12px,2vw,22px)}
+.ttl .logo{height:clamp(52px,6.4vw,76px);width:auto;flex:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ttl .logo{filter:invert(1)}}
+:root[data-theme=dark] .ttl .logo{filter:invert(1)}
 .search{flex:0 1 340px}
 :root,:root[data-theme=light]{--land:#f2f2f0;--q1:#e0dfdc;--q2:#c9c8c4;--q3:#aaa9a4;--q4:#86857f;--q5:#5e5d58;--prefline2:#9a9a96}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--land:#242424;--q1:#353535;--q2:#4a4a4a;--q3:#666;--q4:#8a8a8a;--q5:#b8b8b8;--prefline2:#707070}}
@@ -325,8 +332,8 @@ main.col{padding-top:clamp(36px,5vw,56px)}
 </head>
 <body>
 <header class="col top">
-  <h1>財務省関連拠点マップ</h1>
-  <div class="hrow"><p class="meta">2026年12月14日更新</p></div>
+  <h1 class="ttl"><span>財務省関連拠点マップ</span><img class="logo" src="logo.png" width="158" height="134" alt="ロゴ"></h1>
+  <div class="hrow"><p class="meta">2026年12月15日更新 · 財務省とは関係のない非公式の地図です（公開資料をもとに作成）</p></div>
 </header>
 
 <div class="fig">
@@ -347,6 +354,7 @@ main.col{padding-top:clamp(36px,5vw,56px)}
 <section class="sec ledger" id="ledgersec">
   <h2><span id="ltitle">施設一覧</span> <span class="ltabs" id="ltabs"><button type="button" class="stchip" data-t="fac" aria-pressed="true">施設一覧</button><button type="button" class="stchip" data-t="pref" aria-pressed="false">都道府県</button><button type="button" class="stchip" data-t="muni" aria-pressed="false">市区町村</button></span> <button type="button" class="stchip" id="f-pref" hidden title="都道府県の絞り込みを解除"></button><button type="button" class="stchip" id="f-muni" hidden title="市区町村の絞り込みを解除"></button></h2>
   <div class="facctl" id="facctl" hidden><span id="facsys" role="group" aria-label="系統"></span><div id="facrow2"><span id="fackind" role="group" aria-label="種別"></span><label class="facsort">並べ替え <select id="facsort" aria-label="施設一覧の並べ替え"><option value="sys:1">系統・種別の順</option><option value="pop:-1">管轄人口の多い順</option><option value="pop:1">管轄人口の少ない順</option><option value="n:1">施設名の五十音順</option><option value="pref:1">都道府県の順</option></select></label></div><input id="facq" type="search" placeholder="表の中を絞り込み（名前・種別・住所）" aria-label="施設一覧を絞り込み"><span class="cnt" id="faccnt"></span></div>
+  <div class="facctl" id="placectl" hidden><input id="placeq" type="search" placeholder="表の中を絞り込み（名前・よみ）" aria-label="一覧を絞り込み"><span class="cnt" id="placecnt"></span></div>
   <div class="tbl tblscroll"><table id="ledger"><thead></thead><tbody></tbody></table></div>
   <p class="srcline">行をクリックすると地図がそこに寄ります。出典は地図と同じ。表の元データは<a href="data/mof_facilities_dataset.xlsx" download>財務省関連施設データセット（Excel）</a>。</p>
   <p class="tblnote"><b>件数は組織の数</b>で、建物の数ではありません。たとえば東京都千代田区霞が関3-1-1には財務省本省、財務総合政策研究所、国税不服審判所本部が同居しており、3件と数えます。<b>市区町村は所在地の住所で決めています</b>（政令市は区ごと）。<b>財務局</b>には沖縄総合事務局財務部とその出張所を含みます。</p>
@@ -354,7 +362,7 @@ main.col{padding-top:clamp(36px,5vw,56px)}
 
 <section class="sec about" id="about">
   <h2>この地図について</h2>
-  <div class="two"><p>財務省の本省と施設等機関、財務局・財務事務所・出張所、税関の本関・支署・出張所・監視署、国税局・税務署・業務センター、国税不服審判所、税務大学校、所管独立行政法人の所在地です。市区町村の色の濃さはそこにある施設の数（政令市は区ごと）、点の色は系統、点の大きさは組織の階層を表します。地図の上の検索欄に市区町村名・拠点名・住所の一部を入れると、候補から地図に移れます。施設をクリックすると、その拠点が受け持つ管轄区域（税務署なら担当の市区町村）を地図に塗って示します。市区町村の一部だけを受け持つ場合は斜線です。市区町村をクリックすると、そこを管轄する拠点の一覧が出ます。元のデータセットは<a id="dslink" href="data/mof_facilities_dataset.xlsx" download>財務省関連施設データセット（Excel）</a>にあります。</p>
+  <div class="two"><p>財務省の本省と施設等機関、財務局・財務事務所・出張所、税関の本関・支署・出張所・監視署、国税局・税務署・業務センター、国税不服審判所、税務大学校、所管独立行政法人の所在地です。市区町村の色の濃さはそこにある施設の数（政令市は区ごと）、点の色は系統、点の大きさは組織の階層を表します。地図の上の検索欄に市区町村名・拠点名・住所の一部を入れると、候補から地図に移れます。施設をクリックすると、その拠点が受け持つ管轄区域（税務署なら担当の市区町村）を地図に塗って示します。市区町村の一部だけを受け持つ場合は、範囲が分かるものはその範囲（町丁・字や空港の形）を、分からないものは市区町村全体を斜線で示します。市区町村をクリックすると、そこを管轄する拠点の一覧が出ます。元のデータセットは<a id="dslink" href="data/mof_facilities_dataset.xlsx" download>財務省関連施設データセット（Excel）</a>にあります。</p>
   <p>出典：財務省、税関、国土交通省（国土数値情報）、国税庁、造幣局、国立印刷局、酒類総合研究所ほか。詳しくはページ末尾に。</p></div>
 </section>
 
@@ -366,7 +374,7 @@ main.col{padding-top:clamp(36px,5vw,56px)}
     <li class="sysli" style="--c:var(--c-lfb)"><span class="big">66</span><div><b>財務局</b>：財務局9＋福岡財務支局＋沖縄総合事務局財務部、財務事務所40、出張所15。</div></li>
     <li class="sysli" style="--c:var(--c-cus)"><span class="big">204</span><div><b>税関</b>：本関9、支署69、出張所106、監視署9、税関研修所10（本所と支所9）、関税中央分析所。税関研修所と関税中央分析所は財務省の施設等機関ですが、税関の系統に入れています。</div></li>
     <li class="sysli" style="--c:var(--c-iai)"><span class="big">12</span><div><b>所管独立行政法人</b>：造幣局3、国立印刷局8、酒類総合研究所。</div></li>
-    <li><b>税務署の出典</b>：税務署524署の名簿と住所は、国税庁「税務署の所在地などを知りたい方」（2026年12月14日確認）と照合しました。位置は国土数値情報「国・都道府県の機関」（2022年度）を基本にし、その後に移転していた9署と国土数値情報にない7署は、国税庁の住所から国土地理院のアドレス検索で求めました。国土数値情報のこのデータの利用条件は「非商用」です。</li>
+    <li><b>税務署の出典</b>：税務署524署の名簿と住所は、国税庁「税務署の所在地などを知りたい方」によります。位置は国土数値情報「国・都道府県の機関」（2022年度）の座標を基本とし、国土数値情報にない署と、今の住所と位置が合わない署は、国税庁の住所から国土地理院のアドレス検索で求めています。国土数値情報のこのデータの利用条件は「非商用」です。</li>
     <li><b>業務センター</b>：税務署の内部事務（申告書の入力など）をまとめて処理する国税局の拠点です。送付先54拠点の所在地と、どの税務署を担当するかは、国税庁「令和８年７月10日からの業務センターの名称変更及び内部事務のセンター化の対象署一覧」と各国税局のページによります（鹿児島県の11署は熊本国税局業務センター鹿児島事務室）。このほか、業務センターの一部の事務（電話による照会、督促状・還付金など）を行う事務室18か所を載せています。事務室は申告書等の送付先ではありません。地図の管轄区域は、国税庁のページに事務室ごとの対象署が挙がっているもの（東京国税局の7か所、小倉・長崎・大分・宮崎）はその対象署の区域、挙がっていないもの（青森・秋田南・富山・福井・局内・西大寺・呉）は親の業務センターの対象署の区域です。国税庁のページに所在地の記載がない事務室（東京国税局の7か所、西大寺・大分・宮崎）は、名称から同名の税務署に置きました。集中電話催告センターは所在地の一覧が得られず、載せていません。</li>
     <li><b>定員</b>：公表されているのは組織の単位までです。令和8年度末で財務省全体73,196人（本省2,161人、財務局4,698人、税関10,302人、国税庁56,035人）<a href="https://www.mof.go.jp/about_mof/mof_budget/budget/fy2026/2026teiin-kekka.html" target="_blank" rel="noopener">財務省</a>。国税庁の内訳は令和6年度末で、国税局・沖縄国税事務所・税務署54,478人、本庁1,110人、税務大学校328人、国税不服審判所464人<a href="https://www.nta.go.jp/about/introduction/torikumi/jimunenpo/74/pdf/03.pdf" target="_blank" rel="noopener">国税庁 事務年報</a>。国税局別・税関別・財務局別と拠点ごとの定員は公表を確認できませんでした（東京税関は採用案内に職員数「約3,200人」の記載あり）。一覧はデータセットの「定員（公表分）」シートに。</li>
     <li><b>対象外</b>：財務省が所管する特殊法人など（日本たばこ産業、日本政策金融公庫、国際協力銀行、日本政策投資銀行など）と、審議会など所在地を持たない組織。</li>
@@ -377,23 +385,21 @@ main.col{padding-top:clamp(36px,5vw,56px)}
   <p id="mapnotes"></p>
   <p><b style="color:var(--ink)">データの出典</b></p>
   <ul class="two">
-    <li>財務省「情報公開窓口一覧」（令和8年1月29日現在）— 本省、財務局・財務事務所・出張所 <a href="https://www.mof.go.jp/" target="_blank" rel="noopener">www.mof.go.jp</a></li>
-    <li>沖縄総合事務局財務部 <a href="https://www.ogb.go.jp/zaimu" target="_blank" rel="noopener">www.ogb.go.jp/zaimu</a>。宮古・八重山財務出張所は、入居庁舎（Wikipedia「沖縄総合事務局」）の住所で補完</li>
-    <li>税関「各税関の官署所在地」 <a href="https://www.customs.go.jp/kyotsu/map/" target="_blank" rel="noopener">www.customs.go.jp/kyotsu/map/</a>、税関研修所 <a href="https://www.customs.go.jp/cti/004.html" target="_blank" rel="noopener">www.customs.go.jp/cti/</a></li>
-    <li>国税庁（本庁）：国税庁「情報公開・個人情報保護窓口」 <a href="https://www.nta.go.jp/about/disclosure/madoguchi/cho.htm" target="_blank" rel="noopener">www.nta.go.jp</a></li>
-    <li>税務署の所在地：国税庁「税務署の所在地などを知りたい方」 <a href="https://www.nta.go.jp/about/organization/access/map.htm" target="_blank" rel="noopener">www.nta.go.jp</a>（2026年12月14日に524署すべてを照合。移転していた9署は新しい住所と位置に）。業務センター：国税庁「税務署の内部事務のセンター化について」と各国税局のページ <a href="https://www.nta.go.jp/about/organization/gyoumu_center/index.htm" target="_blank" rel="noopener">www.nta.go.jp</a></li>
-    <li>国税不服審判所「提出先一覧」（所在地と支部・支所の担当地域） <a href="https://www.kfs.go.jp/system/submit.html" target="_blank" rel="noopener">www.kfs.go.jp</a>、税務大学校「所在地」 <a href="https://www.nta.go.jp/about/organization/ntc/shozaichi/index.htm" target="_blank" rel="noopener">www.nta.go.jp</a></li>
-    <li>業務センターの一覧と担当税務署：国税庁「税務署の内部事務のセンター化について」と「令和８年７月10日からの業務センターの名称変更及び内部事務のセンター化の対象署一覧」、各国税局の業務センターのページ <a href="https://www.nta.go.jp/about/organization/gyoumu_center/index.htm" target="_blank" rel="noopener">www.nta.go.jp</a>（2026年12月14日確認）。税務署・国税局・財務総合政策研究所研修支所の位置と住所：「国土数値情報（国・都道府県の機関データ）」（国土交通省、2022年度）を加工して作成 <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P28-2022.html" target="_blank" rel="noopener">nlftp.mlit.go.jp</a>（利用条件：非商用）。国土数値情報にない7署と移転した署の位置は、国税庁の住所から求めた</li>
-    <li>会計センター：総務省 関東管区行政評価局「国の行政機関等の窓口案内」。財務総合政策研究所 <a href="https://www.mof.go.jp/pri/" target="_blank" rel="noopener">www.mof.go.jp/pri/</a></li>
-    <li>造幣局 <a href="https://www.mint.go.jp/" target="_blank" rel="noopener">www.mint.go.jp</a>、国立印刷局「施設案内・アクセス」 <a href="https://www.npb.go.jp/guide/organization/honkyoku.html" target="_blank" rel="noopener">www.npb.go.jp</a>、酒類総合研究所 <a href="https://www.nrib.go.jp/" target="_blank" rel="noopener">www.nrib.go.jp</a></li>
-    <li>位置：国土地理院 アドレス検索API（msearch.gsi.go.jp）</li>
-    <li>管轄区域：e-Gov法令検索の<a href="https://laws.e-gov.go.jp/law/413M60000040001" target="_blank" rel="noopener">財務省組織規則</a>（令和8年10月1日施行版。別表第二＝財務局等の出張所、別表第三・第六＝税関支署、別表第九・第十＝税務署）、<a href="https://laws.e-gov.go.jp/law/412CO0000000250" target="_blank" rel="noopener">財務省組織令</a>（令和8年4月1日施行版。第80・82・84・86・96・98条と別表＝財務局・財務支局・税関・国税局・財務事務所）、<a href="https://laws.e-gov.go.jp/law/345M50000040017" target="_blank" rel="noopener">国税不服審判所組織規則</a>（令和8年7月10日施行版。支部）、<a href="https://laws.e-gov.go.jp/law/413M60000002004" target="_blank" rel="noopener">沖縄総合事務局組織規則</a>（令和8年11月1日施行版。財務出張所）。財務省（本省）・国税庁（本庁）・国税不服審判所（本部）は全国。業務センターは担当税務署の管轄区域の合計。税務署が分け合う市区町村は、総務省統計局「令和2年国勢調査 小地域（町丁・字等）境界データ」<a href="https://www.e-stat.go.jp/gis/statmap-search?type=2" target="_blank" rel="noopener">e-Stat</a>で受け持ちの範囲を塗り分け（境目の町丁は斜線）。審判所の支所の担当地域は法令に規定がなく、国税不服審判所「提出先一覧」による。税関の出張所・監視署は法令に管轄区域の定めがなく税関長が定めるため、税関「税関所在地案内」の一覧と各官署のページの管轄欄（2026年12月15日取得）によります。そこで「（一部）」とある市町村は、各出張所の所在地案内ページと税関長の掲示（横浜税関 令和8年10月1日・令和5年9月29日）で範囲を確かめ、町丁・字の境界で塗り分けました。</li>
-    <li>管轄区域の人口：総務省統計局「令和7年国勢調査 人口等基本集計」第1-1表（2025年10月1日現在、2026年9月29日公表） <a href="https://www.e-stat.go.jp/stat-search/files?toukei=00200521&tstat=000001230925" target="_blank" rel="noopener">e-Stat</a>。市区町村（政令市は区）の人口を管轄区域に足し合わせた。「一部の地域」の市区町村は、税務署については同じ調査の小地域集計 第1-2表（町丁・字等別人口、2026年12月1日公表） <a href="https://www.e-stat.go.jp/stat-search/files?toukei=00200521&tstat=000001230925" target="_blank" rel="noopener">e-Stat</a> を財務省組織規則の町丁名と突き合わせて推計（2〜3署で分け合う41市区町村。町丁の区切りが合わないもの・番地単位のものはその町丁の半分。岐阜市は法令が線路で区切っているため、町丁・字の代表点（Geolonia japanese-addresses）が高山本線・東海道本線（© OpenStreetMap contributors）の北か南かで分け、線路が通る町丁は半分）。税務署以外は内訳が分からないため、同じ種別でその市区町村を分け合う施設の数で等分し、1つだけなら半分とした推計。業務センターは担当税務署の合計。浜松市は市全体。税務署524署の合計は全国人口と一致</li>
-    <li>市区町村の境界：「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。2021年1月1日時点のデータを、<a href="https://github.com/smartnews-smri/japan-topography" target="_blank" rel="noopener">スマートニュース メディア研究所 japan-topography</a>（簡略化1％版）から取得し、さらに簡略化</li>
-    <li>検索の読みがな（都道府県・市区町村・町字）：<a href="https://github.com/geolonia/japanese-addresses" target="_blank" rel="noopener">Geolonia 住所データ japanese-addresses</a>（CC BY 4.0、2026年12月12日取得）。拠点名の読みは、これと一般語の読みを組み合わせて機械的に付け、読みの分かれる地名は手で確認</li>
+    <li>本省・財務局：財務省「情報公開窓口一覧」（令和8年1月29日現在）<a href="https://www.mof.go.jp/" target="_blank" rel="noopener">www.mof.go.jp</a>、各財務局の所在地のページ <a href="https://lfb.mof.go.jp/" target="_blank" rel="noopener">lfb.mof.go.jp</a>、沖縄総合事務局財務部「財務部の紹介」 <a href="https://www.ogb.go.jp/zaimu/zaimu_syoukai" target="_blank" rel="noopener">www.ogb.go.jp/zaimu</a></li>
+    <li>税関：税関「各税関の官署所在地」と各官署のページ（所在地・管轄・地図） <a href="https://www.customs.go.jp/kyotsu/map/" target="_blank" rel="noopener">www.customs.go.jp/kyotsu/map/</a>、税関研修所 <a href="https://www.customs.go.jp/cti/004.html" target="_blank" rel="noopener">www.customs.go.jp/cti/</a>、関税中央分析所 <a href="https://www.customs.go.jp/ccl/index.htm" target="_blank" rel="noopener">www.customs.go.jp/ccl/</a></li>
+    <li>国税庁：本庁は「情報公開・個人情報保護窓口」 <a href="https://www.nta.go.jp/about/disclosure/madoguchi/cho.htm" target="_blank" rel="noopener">www.nta.go.jp</a>、税務署は「税務署の所在地などを知りたい方」 <a href="https://www.nta.go.jp/about/organization/access/map.htm" target="_blank" rel="noopener">www.nta.go.jp</a>、業務センターと担当税務署は「税務署の内部事務のセンター化について」「令和８年７月10日からの業務センターの名称変更及び内部事務のセンター化の対象署一覧」と各国税局の業務センターのページ <a href="https://www.nta.go.jp/about/organization/gyoumu_center/index.htm" target="_blank" rel="noopener">www.nta.go.jp</a>、税務大学校「所在地」 <a href="https://www.nta.go.jp/about/organization/ntc/shozaichi/index.htm" target="_blank" rel="noopener">www.nta.go.jp</a></li>
+    <li>国税不服審判所「提出先一覧」（所在地と支部・支所の担当地域） <a href="https://www.kfs.go.jp/system/submit.html" target="_blank" rel="noopener">www.kfs.go.jp</a></li>
+    <li>会計センター：総務省 関東管区行政評価局「国の行政機関等の窓口案内」。財務総合政策研究所 <a href="https://www.mof.go.jp/pri/" target="_blank" rel="noopener">www.mof.go.jp/pri/</a>、造幣局 <a href="https://www.mint.go.jp/" target="_blank" rel="noopener">www.mint.go.jp</a>、国立印刷局 <a href="https://www.npb.go.jp/guide/organization/honkyoku.html" target="_blank" rel="noopener">www.npb.go.jp</a>、酒類総合研究所 <a href="https://www.nrib.go.jp/" target="_blank" rel="noopener">www.nrib.go.jp</a></li>
+    <li>位置：「国土数値情報（国・都道府県の機関データ）」（国土交通省、2022年度）を加工して作成 <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P28-2022.html" target="_blank" rel="noopener">nlftp.mlit.go.jp</a>（利用条件：非商用。税務署・国税局の座標と研修支所の住所）。そのほかと、今の住所と合わない署は国土地理院 アドレス検索API（msearch.gsi.go.jp）で住所から求め、一部の税関官署は各官署のページの地図による</li>
+    <li>管轄区域：e-Gov法令検索の<a href="https://laws.e-gov.go.jp/law/413M60000040001" target="_blank" rel="noopener">財務省組織規則</a>（令和8年10月1日施行版。別表第二＝財務局等の出張所、別表第三・第六＝税関支署、別表第九・第十＝税務署）、<a href="https://laws.e-gov.go.jp/law/412CO0000000250" target="_blank" rel="noopener">財務省組織令</a>（令和8年4月1日施行版。第80・82・84・86・96・98条と別表＝財務局・財務支局・税関・国税局・財務事務所）、<a href="https://laws.e-gov.go.jp/law/345M50000040017" target="_blank" rel="noopener">国税不服審判所組織規則</a>（令和8年7月10日施行版。支部）、<a href="https://laws.e-gov.go.jp/law/413M60000002004" target="_blank" rel="noopener">沖縄総合事務局組織規則</a>（令和8年11月1日施行版。財務出張所）。審判所の支所は国税不服審判所「提出先一覧」、税関の出張所・監視署は税関「税関所在地案内」の管轄欄と各官署のページ、税関長の掲示（横浜税関 令和8年10月1日現行の管轄の掲示）による。財務省（本省）・国税庁（本庁）・国税不服審判所（本部）は全国、業務センターは担当税務署の管轄区域の合計</li>
+    <li>管轄区域の塗り分け：市区町村の中で分かれる区域は、総務省統計局「令和2年国勢調査 小地域（町丁・字等）境界データ」<a href="https://www.e-stat.go.jp/gis/statmap-search?type=2" target="_blank" rel="noopener">e-Stat</a>の町丁・字の形と、「国土数値情報（空港データ）」（国土交通省、令和3年度） <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-C28-2021.html" target="_blank" rel="noopener">nlftp.mlit.go.jp</a>の空港の形（嘉手納飛行場はデータにない）を加工して作成</li>
+    <li>管轄区域の人口：総務省統計局「令和7年国勢調査 人口等基本集計」第1-1表（2025年10月1日現在） <a href="https://www.e-stat.go.jp/stat-search/files?toukei=00200521&tstat=000001230925" target="_blank" rel="noopener">e-Stat</a>の市区町村（政令市は区）の人口を管轄区域に足し合わせた。市区町村の一部を受け持つ場合は、同じ調査の小地域集計 第1-2表（町丁・字等別人口） <a href="https://www.e-stat.go.jp/stat-search/files?toukei=00200521&tstat=000001230925" target="_blank" rel="noopener">e-Stat</a>で受け持つ町丁・字の人口を数えた（法令の区切りと合わない町丁・番地で分かれる町丁は半分。岐阜市は町丁・字の代表点〈Geolonia japanese-addresses〉が高山本線・東海道本線〈© OpenStreetMap contributors〉の北か南かで分け、線路が通る町丁は半分）。空港・港湾・基地の区域だけを切り出す場合は、住む人がほとんどいないため切り出された側を0人、残りの側をその市区町村の全員とし、範囲の人口が分からない税関の出張所・監視署の「一部」（郵便局の中など）は数えない。業務センターは担当税務署の合計</li>
+    <li>市区町村の境界：「国土数値情報（行政区域データ）」（国土交通省、2021年1月1日時点）を加工して作成。<a href="https://github.com/smartnews-smri/japan-topography" target="_blank" rel="noopener">スマートニュース メディア研究所 japan-topography</a>（簡略化1％版）を元に簡略化し、浜松市は2024年1月の再編後の3区で表示</li>
+    <li>検索の読みがな（都道府県・市区町村・町字）：<a href="https://github.com/geolonia/japanese-addresses" target="_blank" rel="noopener">Geolonia 住所データ japanese-addresses</a>（CC BY 4.0）。拠点名の読みは、これと一般語の読みを組み合わせて付けた</li>
     <li>データセット：<a href="data/mof_facilities_dataset.xlsx" download>財務省関連施設データセット（Excel）</a>。CSV：<a href="data/mof_facilities.csv" download>施設一覧</a>、<a href="data/mof_municipalities.csv" download>市区町村別</a>、<a href="data/mof_prefectures.csv" download>都道府県別</a>、<a href="data/mof_jurisdiction.csv" download>管轄区域</a></li>
   </ul>
-  <p class="stamp"><b>Last updated（最終更新日）：2026年12月14日</b> · データ最終更新日：2026年12月14日［管轄区域の人口：令和7年国勢調査 2025年10月1日現在（人口等基本集計 2026年9月29日公表・小地域集計 2026年12月1日公表）／国税庁 税務署一覧・業務センター・税務大学校：2026年12月14日確認（ページに更新日の記載なし）／国税不服審判所 提出先一覧：2026年12月14日確認／管轄区域：財務省組織規則 令和8年10月1日施行版・財務省組織令 令和8年4月1日施行版・国税不服審判所組織規則 令和8年7月10日施行版・沖縄総合事務局組織規則 令和8年11月1日施行版（いずれも2026年12月11日にe-Gov法令APIで取得）／財務省 情報公開窓口一覧：令和8年（2026年）1月29日現在／税関 官署所在地：2026年12月11日取得（ページに更新日の記載なし）／国立印刷局：2026年12月11日取得／各拠点のウェブサイト：2026年12月14日確認（国税庁・税関・財務局・国税不服審判所・財務総合政策研究所・造幣局・国立印刷局ほか）／国土数値情報 国・都道府県の機関：2022年度（令和4年度）版／市区町村の境界：2021年1月1日時点／検索の読みがな：Geolonia japanese-addresses 2026年12月12日取得］</p>
+  <p class="stamp">このサイトは財務省とは関係ありません。財務省・国税庁・税関・財務局などの公開資料をもとに作成した非公式の地図です。内容の正確さは各機関の公式の情報で確かめてください。</p>
+  <p class="stamp"><b>Last updated（最終更新日）：2026年12月15日</b> · データ最終更新日：2026年12月15日［管轄区域の人口：令和7年国勢調査 2025年10月1日現在（人口等基本集計 2026年9月29日公表・小地域集計 2026年12月1日公表）／国税庁 税務署・業務センター・税務大学校：2026年12月14日確認（ページに更新日の記載なし）／国税不服審判所 提出先一覧：2026年12月15日確認／財務省 情報公開窓口一覧：令和8年（2026年）1月29日現在／各財務局・沖縄総合事務局財務部の所在地ページ：2026年12月15日確認／税関 官署所在地・管轄：2026年12月15日確認（ページに更新日の記載なし。横浜税関の管轄の掲示は令和8年10月1日現行）／管轄区域の法令：財務省組織規則 令和8年10月1日施行版・財務省組織令 令和8年4月1日施行版・国税不服審判所組織規則 令和8年7月10日施行版・沖縄総合事務局組織規則 令和8年11月1日施行版（e-Gov法令、2026年12月11日取得）／造幣局・国立印刷局・酒類総合研究所：2026年12月15日確認／各拠点のウェブサイト：2026年12月14日確認／国土数値情報：国・都道府県の機関 2022年度版・空港データ 令和3年度版・行政区域 2021年1月1日時点／検索の読みがな：Geolonia japanese-addresses 2026年12月12日取得］</p>
 </footer>
 </main>
 
@@ -401,8 +407,8 @@ main.col{padding-top:clamp(36px,5vw,56px)}
 <script src="js/topojson-client.min.js"></script>
 <script>
 (async function(){
-const [topo, raw, READ] = await Promise.all([fetch("muni_topo.json?v=b299a47927").then(r=>r.json()), fetch("mof_facilities.json?v=95f7c8b584").then(r=>r.json()),
-  fetch("readings.json?v=f2eac9d7c5").then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+const [topo, raw, READ] = await Promise.all([fetch("muni_topo.json?v=048dd41c5d").then(r=>r.json()), fetch("mof_facilities.json?v=de2e12d121").then(r=>r.json()),
+  fetch("readings.json?v=fe0a038a6f").then(r=>r.ok?r.json():{}).catch(()=>({}))]);
 const SYS = [
   {k:"本省・施設等機関", c:"--c-hq",  short:"本省（含財総研等）"},
   {k:"国税",             c:"--c-tax", short:"国税庁"},
@@ -442,8 +448,8 @@ const coast = gpath(topojson.mesh(topo, topo.objects.m, (a,b)=>a===b));
 const addrKey=x=>{ let a=x.a.normalize("NFKC"); a=a.split(/[\s(（]|第|合同|庁舎|ビル/)[0];
   a=a.replace(/丁目|番地の|番地|番|の(?=\d)/g,"-").replace(/号/g,"").replace(/[‐－ー−]/g,"-").replace(/(\d)[^\d]*$/,"$1").replace(/-+/g,"-");
   return x.muniCd+"|"+a.replace(/^.*?(市|区|町|村|郡)/,""); };
-const PREC={"番地・街区":0,"国土数値情報の位置（2022年度）":1};
-const data = raw.map((d,i)=>({...d,i,approx:!["番地・街区","国土数値情報の位置（2022年度）"].includes(d.pm),key:addrKey(d)}));
+const PREC={"番地・街区":0,"公式ページの地図":0,"国土数値情報の位置（2022年度）":1};
+const data = raw.map((d,i)=>({...d,i,approx:!["番地・街区","公式ページの地図","国土数値情報の位置（2022年度）"].includes(d.pm),key:addrKey(d)}));
 { // members of a building share its most precise position; different buildings that land on the very same spot move apart by about 110 m
   const seen=[];
   for(const v of d3.group(data,d=>d.key).values()){
@@ -550,12 +556,12 @@ const PARTU=new Set(data.filter(d=>(d.popHow||"").includes("small")).map(d=>d.id
 const PARTO=new Map();
 function partOf(d){
   if(!d.covP.size) return null;
-  if(!PART){ if(!partLoading){ partLoading=true; fetch("part_areas.json?v=1940ae226f").then(r=>r.ok?r.json():null).then(t=>{ PART=new Map(); if(t) for(const f of Object.values(t.objects).flatMap(ob=>topojson.feature(t,ob).features)){ if(f.properties.t==="o"){ PARTO.set(f.properties.o,f); continue; } const k=f.properties.o+"|"+f.properties.u; (PART.get(k)||PART.set(k,{}).get(k))[f.properties.t]=f; } drawCov(); }).catch(()=>{ PART=new Map(); }); } return null; }
+  if(!PART){ if(!partLoading){ partLoading=true; fetch("part_areas.json?v=740f100c72").then(r=>r.ok?r.json():null).then(t=>{ PART=new Map(); if(t) for(const f of Object.values(t.objects).flatMap(ob=>topojson.feature(t,ob).features)){ if(f.properties.t==="o"){ PARTO.set(f.properties.o,f); continue; } const k=f.properties.o+"|"+f.properties.u; (PART.get(k)||PART.set(k,{}).get(k))[f.properties.t]=f; } drawCov(); }).catch(()=>{ PART=new Map(); }); } return null; }
   const m=new Map(); for(const u of d.covP){ const p=PART.get(d.id+"|"+u); if(p) m.set(u,p); } return m.size?m:null;
 }
 function drawCov(){
   const d=state.cov&&BYID.get(state.cov);
-  if(!d||!d.cv){ covFull.attr("d",null); covPart.attr("d",null); covLine.attr("d",null); covSubLine.attr("d",null); return; }
+  if(!d||!d.cv||d.cv.pt){ covFull.attr("d",null); covPart.attr("d",null); covLine.attr("d",null); covSubLine.attr("d",null); return; }   // pt: 郵便局の中だけ＝塗らない
   const col=css(SYSC[d.sys]), sub=partOf(d)||new Map();
   const fullP=[...d.covF].map(id=>MUNI.get(id)?.d||"").join("")+[...sub.values()].map(p=>p.f?gpath(p.f):"").join("");
   covFull.attr("d",fullP).attr("fill",col).attr("fill-opacity",.38);
@@ -599,6 +605,18 @@ const PLAIN=/^[^\s　（）()、・]+?[市区町村郡]$/;
 function lawPart(t){
   return lawTokens(t).map(x=>x.replace(/^\S{2,4}[都道府県]のうち(?=\S)/,"")).filter(x=>!/^\S{2,4}[都道府県](のうち)?$/.test(x)&&!(!/のうち|除く|以外|一部|区域|地域|限る/.test(x)&&x.split(/、|及び|並びに/).every(y=>PLAIN.test(y)))).join("　");
 }
+// 条文の薄い字：長いもの（北那覇の町丁の列挙など）は最初の4行だけ見せ、「全文を表示」で開く
+const LAWMAX=150;
+function lawHTML(t){
+  if(!t) return "";
+  if(t.length<=LAWMAX) return `<div class="law">${esc(t)}</div>`;
+  return `<div class="law clamp">${esc(t)}</div><button type="button" class="lawmore" aria-expanded="false">全文を表示（${t.length}字）</button>`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".lawmore"); if(!b) return;
+  const law=b.previousElementSibling, open=law.classList.toggle("clamp")===false;
+  b.setAttribute("aria-expanded",open); b.textContent=open?"閉じる":`全文を表示（${law.textContent.length}字）`;
+});
 function covNames(d){
   const name=id=>MUNI.get(id)?.properties.n||id;
   const prefs=d.cv.f.filter(t=>t[0]==="P").map(t=>PREFS[+t.slice(1)-1]);
@@ -633,11 +651,11 @@ function covBlock(d){
   const nF=d.covF.size, nP=d.covP.size;
   const pb=popBlock(d);
   const src=`出典：${law?`<a href="${law[1]}" target="_blank" rel="noopener">${esc(d.cv.s)}</a>`:esc(d.cv.s)}${d.cv.t.includes("…")?"。町丁目の列挙など長い部分は「…」で省略、全文は出典の別表に。":"。"}`;
-  const notes=[src, d.cv.nt?esc(d.cv.nt):"", nP?(PARTU.has(d.id)?"「一部」は市区町村の中の一部だけが管轄。地図では、条文に挙がった町丁・字を令和2年国勢調査の<a href='https://www.e-stat.go.jp/gis/statmap-search?type=2' target='_blank' rel='noopener'>境界（e-Stat）</a>で塗り、条文と境界が合わない町丁と番地で分かれる町丁は斜線。":"「一部」は市区町村の中の一部だけが管轄。地図は市区町村単位のため斜線で示し、範囲は条文を参照。"):"", pb.note].filter(Boolean);
+  const notes=[src, d.cv.nt?esc(d.cv.nt):"", d.cv.am?`「一部」は市区町村の中の一部だけが管轄。地図では、空港の区域を<a href='https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-C28-2021.html' target='_blank' rel='noopener'>国土数値情報「空港データ」（令和3年度、国土交通省）</a>の空港の形で切り分けて塗った${d.cv.amo?`（${esc(d.cv.amo)}）`:""}。`:"", d.cv.pt?"受け持ちは国際郵便の事業所（郵便局）の建物の中だけのため、地図では区域を塗らず、点の位置で示す。":nP&&d.cv.am&&!d.cv.p.every(u=>d.cv.am.includes(u))?"空港の形と重ならないほかの「一部」の市区町村は、市区町村単位の斜線で示した。範囲は条文を参照。":nP&&!d.cv.am?(PARTU.has(d.id)?"「一部」は市区町村の中の一部だけが管轄。地図では、条文に挙がった町丁・字を令和2年国勢調査の<a href='https://www.e-stat.go.jp/gis/statmap-search?type=2' target='_blank' rel='noopener'>境界（e-Stat）</a>で塗り、条文と境界が合わない町丁と番地で分かれる町丁は斜線。":"「一部」は市区町村の中の一部だけが管轄。地図は市区町村単位のため斜線で示し、範囲は条文を参照。"):"", pb.note].filter(Boolean);
   return `<div class="cov"><h3>管轄区域</h3>
   ${covNames(d)}
   ${pb.html}
-  ${d.k==="業務センター"?`<div class="law">${esc(d.cv.t)}</div>`:nP?`<div class="law">${esc(lawPart(d.cv.t))}</div>`:""}
+  ${d.k==="業務センター"?lawHTML(d.cv.t):nP?lawHTML(lawPart(d.cv.t)):""}
   <div class="covnotes">${notes.map(t=>`<p>${t}</p>`).join("")}</div></div>`;
 }
 const itemBtn=(d,extra="")=>`<button class="item" data-k="${esc(d.key)}" data-id="${esc(d.id)}"><b><i class="dot" style="width:10px;height:10px;background:var(${SYSC[d.sys]})"></i>${esc(d.n)}${extra}</b><span>${esc(d.k)} · ${esc(d.a.split(" ")[0])}</span></button>`;
@@ -738,6 +756,10 @@ renderFacSys();
 const facsort=document.getElementById("facsort");
 facsort.addEventListener("change",()=>{ const [k,dir]=facsort.value.split(":"); fac.sort=k; fac.dir=+dir; renderLedger(); });
 document.getElementById("facq").addEventListener("input",e=>{ fac.q=norm(e.target.value); renderLedger(); });
+// 都道府県別・市区町村別の表の絞り込み：名前の一部か、よみ（ひらがな・カタカナ）の前方一致
+let placeQ="";
+const placeHit=(names,reads)=>{ const h=toHira(placeQ); return names.some(n=>norm(n).includes(placeQ))||reads.some(r=>r.startsWith(h)); };
+document.getElementById("placeq").addEventListener("input",e=>{ placeQ=norm(e.target.value); renderLedger(); });
 const SYSI=Object.fromEntries(SYS.map((s,i)=>[s.k,i]));
 const JA=new Intl.Collator("ja");
 const MUNINAME=cd=>data.find(x=>x.muniCd===cd)?.muniName||cd;
@@ -769,6 +791,7 @@ function renderLedger(){
   document.querySelectorAll("#ltabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===state.tab));
   document.getElementById("ltitle").textContent={muni:"市区町村別",pref:"都道府県別",fac:"施設一覧"}[state.tab];
   document.getElementById("facctl").hidden=state.tab!=="fac";
+  document.getElementById("placectl").hidden=state.tab==="fac";
   if(state.tab==="fac"){
     document.querySelector("#ledger tbody").innerHTML=renderFacList();
     document.querySelectorAll("#ledger th.sort").forEach(th=>{ const go=()=>{ if(fac.sort===th.dataset.k) fac.dir=-fac.dir; else { fac.sort=th.dataset.k; fac.dir=th.dataset.k==="pop"?-1:1; } renderLedger(); }; th.onclick=go; th.onkeydown=e=>{ if(e.key==="Enter") go(); }; });
@@ -787,16 +810,19 @@ function renderLedger(){
     document.querySelector("#ledger thead").innerHTML=`<tr><th>市区町村</th><th>都道府県</th><th class="tot">合計</th>${cols}</tr>`;
     rows=d3.rollups(base,v=>v,d=>d.muniCd).map(([cd,v])=>({cd,disp:v[0].disp,name:v[0].muniName,pref:v[0].pref,n:v.length,c:SYS.map(s=>v.filter(d=>d.sys===s.k).length)}))
       .sort((a,b)=>b.n-a.n||a.cd.localeCompare(b.cd));
+    if(placeQ) rows=rows.filter(r=>placeHit([r.name,r.name.replace(/^.+?市(?=.+区$)/,""),r.pref],[...(RM[r.disp]||[]),...(RP[r.pref]||[])]));
     const mx=d3.max(rows,r=>r.n)||1;
     html=rows.map(r=>`<tr class="row" tabindex="0" data-m="${esc(r.disp)}" data-cd="${esc(r.cd)}"><td>${esc(r.name)}</td><td>${esc(r.pref)}</td>${barCell(r,mx)}${r.c.map(x=>`<td class="n">${x||"–"}</td>`).join("")}</tr>`).join("");
   } else {
     document.querySelector("#ledger thead").innerHTML=`<tr><th>都道府県</th><th class="tot">合計</th><th class="n">市区町村</th>${cols}</tr>`;
     rows=PREFS.map(p=>{ const v=base.filter(d=>d.pref===p); return {p,n:v.length,m:new Set(v.map(d=>d.muniCd)).size,c:SYS.map(s=>v.filter(d=>d.sys===s.k).length)}; })
       .sort((a,b)=>b.n-a.n||PREFS.indexOf(a.p)-PREFS.indexOf(b.p));
+    if(placeQ) rows=rows.filter(r=>placeHit([r.p],RP[r.p]||[]));
     const mx=d3.max(rows,r=>r.n)||1;
     html=rows.map(r=>`<tr class="row" tabindex="0" data-p="${esc(r.p)}"><td>${esc(r.p)}</td>${barCell(r,mx)}<td class="n">${r.m||"–"}</td>${r.c.map(x=>`<td class="n">${x||"–"}</td>`).join("")}</tr>`).join("");
   }
-  document.querySelector("#ledger tbody").innerHTML=html;
+  document.querySelector("#ledger tbody").innerHTML=html||`<tr><td colspan="9" class="empty">該当なし</td></tr>`;
+  document.getElementById("placecnt").textContent=`${fmtN(rows.length)}件・行をクリックでその場所の施設一覧へ`;
   document.querySelectorAll("#ledger tr.row").forEach(tr=>{ const go=()=>{
       // a place opens the list of the facilities in it; the map follows
       if(tr.dataset.m){ const d=data.find(x=>x.muniCd===tr.dataset.cd); state.pref=d?d.pref:state.pref; fac.muni=tr.dataset.cd; fac.sys=""; fac.kg=""; state.tab="fac";
@@ -977,7 +1003,7 @@ qin.addEventListener("keydown",ev=>{
 const pc=d3.rollup(data,v=>v.length,d=>d.pm);
 const shared=[...groups.values()].filter(v=>v.length>1);
 const nM=new Set(data.map(d=>d.muniCd)).size, nOff=data.filter(d=>d.pointCheck!=="一致").length;
-document.getElementById("mapnotes").textContent=`地図の注記：収録${fmtN(data.length)}件、${nM}市区町村、${fmtN(groups.size)}地点。市区町村は出典の住所から決め（政令市は区ごと、コードは全国地方公共団体コード）、点の位置を市区町村の境界に重ねて確かめました。${nOff}件は境界付近で隣の市区町村に入りますが、簡略化した境界によるずれなので住所を優先しています。位置は、税務署・国税局など${pc.get("国土数値情報の位置（2022年度）")||0}件が国土数値情報の座標、そのほかは国土地理院アドレス検索で住所から求め、番地・街区まで一致したのが${pc.get("番地・街区")||0}件、町・字までが${pc.get("町・字")||0}件で、その拠点は町・字の代表点に置いています。財務総合政策研究所の研修支所は入居先の財務局と同じ点に、国税不服審判所長野支所は同じ住所の長野税務署の点に置いています。浜松市は2024年1月に区を再編したため、データのコードは現行（中央区）ですが、地図は再編前の境界しかないため浜松市全体で塗っています。同じ住所の施設は1地点にまとめ、${shared.length}地点に2件以上が同居しています。点の大きさは組織の階層で、規模や職員数ではありません。管轄区域は${data.filter(d=>d.cv).length}件の施設に付けました。法令の別表にある市・区・郡・町村の名前を2021年の市区町村境界に対応づけ、郡は所属の町村に展開しています。「〜のうち」「〜を除く」で市区町村の中が分かれる場合（町丁目や空港の区域など）は「一部の地域」として斜線で示し、範囲は条文で確かめられるよう原文を載せています。税務署の管轄区域を合わせると、全国の市区町村を漏れなく、全域としては重複なく覆うことを確かめました。浜松市の税務署は2024年の区再編後の区名で定められているため、浜松市全体を「一部」として表示します。`;
+document.getElementById("mapnotes").textContent=`地図の注記：収録${fmtN(data.length)}件、${nM}市区町村、${fmtN(groups.size)}地点。市区町村は所在地の住所で決め（政令市は区ごと、コードは全国地方公共団体コード）、点の位置を市区町村の境界に重ねて確かめています。${nOff}件は境界付近で隣の市区町村に入りますが、簡略化した境界によるずれなので住所を優先しています。位置は、${pc.get("国土数値情報の位置（2022年度）")||0}件が国土数値情報の座標、${pc.get("番地・街区")||0}件が住所の番地・街区、${pc.get("公式ページの地図")||0}件が税関の官署ページの地図、${pc.get("町・字")||0}件が町・字の代表点です（住所の検索が町・字までしか合わないもの）。財務総合政策研究所の研修支所は入居先の財務局と同じ点に置いています。同じ建物の施設は1地点にまとめ、${shared.length}地点に2件以上が同居しています。点の大きさは組織の階層で、規模や職員数ではありません。管轄区域は${data.filter(d=>d.cv).length}件の施設に付けています。法令などに書かれた市・区・郡・町村を市区町村の境界に対応づけ、郡は所属の町村に展開しています。「〜のうち」「〜を除く」で市区町村の中が分かれる場合は「一部の地域」とし、範囲が分かるものは町丁・字や空港の形で塗り、分からないものは市区町村全体を斜線で示しています。国際郵便の事業所の中だけを受け持つ外郵出張所は、区域を塗らずに点だけで示しています。範囲は条文で確かめられるよう原文を載せています。税務署の管轄区域を合わせると、全国の市区町村を漏れなく、全域としては重複なく覆います。`;
 render();
 layout(); svg.call(zoom.transform,homeT());
 const ro=new ResizeObserver(()=>{ layout(); if(!state.sel&&!state.muni&&!state.pref) svg.call(zoom.transform,homeT()); });
