@@ -401,8 +401,8 @@ main.col{padding-top:clamp(36px,5vw,56px)}
 <script src="js/topojson-client.min.js"></script>
 <script>
 (async function(){
-const [topo, raw, READ] = await Promise.all([fetch("muni_topo.json").then(r=>r.json()), fetch("mof_facilities.json").then(r=>r.json()),
-  fetch("readings.json").then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+const [topo, raw, READ] = await Promise.all([fetch("muni_topo.json?v=b299a47927").then(r=>r.json()), fetch("mof_facilities.json?v=95f7c8b584").then(r=>r.json()),
+  fetch("readings.json?v=f2eac9d7c5").then(r=>r.ok?r.json():{}).catch(()=>({}))]);
 const SYS = [
   {k:"本省・施設等機関", c:"--c-hq",  short:"本省（含財総研等）"},
   {k:"国税",             c:"--c-tax", short:"国税庁"},
@@ -550,7 +550,7 @@ const PARTU=new Set(data.filter(d=>(d.popHow||"").includes("small")).map(d=>d.id
 const PARTO=new Map();
 function partOf(d){
   if(!d.covP.size) return null;
-  if(!PART){ if(!partLoading){ partLoading=true; fetch("part_areas.json").then(r=>r.ok?r.json():null).then(t=>{ PART=new Map(); if(t) for(const f of Object.values(t.objects).flatMap(ob=>topojson.feature(t,ob).features)){ if(f.properties.t==="o"){ PARTO.set(f.properties.o,f); continue; } const k=f.properties.o+"|"+f.properties.u; (PART.get(k)||PART.set(k,{}).get(k))[f.properties.t]=f; } drawCov(); }).catch(()=>{ PART=new Map(); }); } return null; }
+  if(!PART){ if(!partLoading){ partLoading=true; fetch("part_areas.json?v=1940ae226f").then(r=>r.ok?r.json():null).then(t=>{ PART=new Map(); if(t) for(const f of Object.values(t.objects).flatMap(ob=>topojson.feature(t,ob).features)){ if(f.properties.t==="o"){ PARTO.set(f.properties.o,f); continue; } const k=f.properties.o+"|"+f.properties.u; (PART.get(k)||PART.set(k,{}).get(k))[f.properties.t]=f; } drawCov(); }).catch(()=>{ PART=new Map(); }); } return null; }
   const m=new Map(); for(const u of d.covP){ const p=PART.get(d.id+"|"+u); if(p) m.set(u,p); } return m.size?m:null;
 }
 function drawCov(){
